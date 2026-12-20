@@ -1,0 +1,413 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ==================================================================
+         SOFT / SYSTEM — Ivory Surfaces & Cobalt Accents (design.md)
+         ================================================================== -->
+
+    <!-- Core Palette Colors -->
+    <Color x:Key="CobaltColor">#1459F5</Color>
+    <Color x:Key="CobaltLightColor">#266BFF</Color>
+    <Color x:Key="CobaltDeepColor">#0D46CC</Color>
+    <Color x:Key="CobaltBottomColor">#0E4AD8</Color>
+    <Color x:Key="SkyColor">#5798FA</Color>
+    <Color x:Key="MistColor">#CFD5DF</Color>
+    <Color x:Key="IvoryColor">#F4F2EC</Color>
+    <Color x:Key="IvoryHighlightColor">#FAF9F5</Color>
+    <Color x:Key="IvoryRecessedColor">#EAE7DF</Color>
+    <Color x:Key="CharcoalColor">#1F252D</Color>
+    <Color x:Key="CharcoalMutedColor">#68707A</Color>
+    <Color x:Key="WarmShadowColor">#8A8275</Color>
+
+    <!-- Solid Brushes -->
+    <SolidColorBrush x:Key="CobaltBrush" Color="{StaticResource CobaltColor}" />
+    <SolidColorBrush x:Key="CobaltLightBrush" Color="{StaticResource CobaltLightColor}" />
+    <SolidColorBrush x:Key="CobaltDeepBrush" Color="{StaticResource CobaltDeepColor}" />
+    <SolidColorBrush x:Key="SkyBrush" Color="{StaticResource SkyColor}" />
+    <SolidColorBrush x:Key="MistBrush" Color="{StaticResource MistColor}" />
+    <SolidColorBrush x:Key="IvoryBrush" Color="{StaticResource IvoryColor}" />
+    <SolidColorBrush x:Key="IvoryHighlightBrush" Color="{StaticResource IvoryHighlightColor}" />
+    <SolidColorBrush x:Key="IvoryRecessedBrush" Color="{StaticResource IvoryRecessedColor}" />
+    <SolidColorBrush x:Key="CharcoalBrush" Color="{StaticResource CharcoalColor}" />
+    <SolidColorBrush x:Key="CharcoalMutedBrush" Color="{StaticResource CharcoalMutedColor}" />
+
+    <!-- Extruded Surface Fills & 135° Bevel Rims -->
+    <LinearGradientBrush x:Key="IvoryExtrudedFill" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#F7F5F0" Offset="0" />
+        <GradientStop Color="#F1EFE8" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="IvoryBevelRim" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#E6FFFFFF" Offset="0" />
+        <GradientStop Color="#99DDD8CE" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="IvoryBevelRimHover" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFFFFFFF" Offset="0" />
+        <GradientStop Color="#B3DDD8CE" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="CobaltPrimaryFill" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#266BFF" Offset="0" />
+        <GradientStop Color="#1459F5" Offset="0.52" />
+        <GradientStop Color="#0E4AD8" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="CobaltPrimaryPressedFill" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#1459F5" Offset="0" />
+        <GradientStop Color="#0D46CC" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="CobaltBevelRim" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#66FFFFFF" Offset="0" />
+        <GradientStop Color="#4D0D46CC" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Recessed Track Surface -->
+    <SolidColorBrush x:Key="VolumeTrackFill" Color="#E6E3DA" />
+    <SolidColorBrush x:Key="VolumeTrackTopInset" Color="#99CFCBC0" />
+    <SolidColorBrush x:Key="VolumeTrackBottomInset" Color="#CCFFFFFF" />
+
+    <!-- Soft Elevation Shadows -->
+    <DropShadowEffect x:Key="IslandDropShadow"
+                      Direction="300"
+                      ShadowDepth="6"
+                      BlurRadius="18"
+                      Color="{StaticResource WarmShadowColor}"
+                      Opacity="0.22" />
+
+    <DropShadowEffect x:Key="SecondaryButtonShadow"
+                      Direction="300"
+                      ShadowDepth="2"
+                      BlurRadius="6"
+                      Color="{StaticResource WarmShadowColor}"
+                      Opacity="0.16" />
+
+    <DropShadowEffect x:Key="CobaltGlowShadow"
+                      Direction="270"
+                      ShadowDepth="3"
+                      BlurRadius="12"
+                      Color="{StaticResource CobaltColor}"
+                      Opacity="0.28" />
+
+    <DropShadowEffect x:Key="SliderThumbShadow"
+                      Direction="290"
+                      ShadowDepth="2"
+                      BlurRadius="5"
+                      Color="{StaticResource WarmShadowColor}"
+                      Opacity="0.24" />
+
+    <!-- Typography -->
+    <FontFamily x:Key="SoftUiFontFamily">Segoe UI Variable Text, Segoe UI Variable Display, Segoe UI</FontFamily>
+
+    <Style x:Key="TextTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource SoftUiFontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource CharcoalBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+
+    <Style x:Key="TextCaptionStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource SoftUiFontFamily}" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{StaticResource CharcoalMutedBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <Style x:Key="TextNumericStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource SoftUiFontFamily}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{StaticResource CharcoalMutedBrush}" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+    </Style>
+
+    <!-- Source Label Button (Click to cycle media sessions) -->
+    <Style x:Key="SourceLabelButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Secondary Circular Button (Prev / Next: 30x30 Ivory Extruded) -->
+    <Style x:Key="SecondaryCircleButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="{StaticResource CharcoalBrush}" />
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <ScaleTransform ScaleX="1" ScaleY="1" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="BtnBorder"
+                            CornerRadius="999"
+                            BorderThickness="1"
+                            BorderBrush="{StaticResource IvoryBevelRim}"
+                            Background="{StaticResource IvoryExtrudedFill}"
+                            Effect="{StaticResource SecondaryButtonShadow}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BtnBorder" Property="BorderBrush" Value="{StaticResource IvoryBevelRimHover}" />
+                            <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource IvoryHighlightBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource IvoryRecessedBrush}" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         To="0.94" Duration="0:0:0.08" />
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         To="0.94" Duration="0:0:0.08" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         To="1.0" Duration="0:0:0.10" />
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         To="1.0" Duration="0:0:0.10" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Primary Circular Button (Play/Pause: 36x36 Cobalt Accent + Blue Glow) -->
+    <Style x:Key="PrimaryCobaltButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <ScaleTransform ScaleX="1" ScaleY="1" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="BtnBorder"
+                            CornerRadius="999"
+                            BorderThickness="1"
+                            BorderBrush="{StaticResource CobaltBevelRim}"
+                            Background="{StaticResource CobaltPrimaryFill}"
+                            Effect="{StaticResource CobaltGlowShadow}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BtnBorder" Property="Background">
+                                <Setter.Value>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#3677FF" Offset="0" />
+                                        <GradientStop Color="#1C62FA" Offset="0.52" />
+                                        <GradientStop Color="#1250E0" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource CobaltPrimaryPressedFill}" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         To="0.94" Duration="0:0:0.08" />
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         To="0.94" Duration="0:0:0.08" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         To="1.0" Duration="0:0:0.10" />
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         To="1.0" Duration="0:0:0.10" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource MistBrush}" />
+                            <Setter TargetName="BtnBorder" Property="Effect" Value="{x:Null}" />
+                            <Setter Property="Opacity" Value="0.65" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Icon Ghost Button (Mute/Unmute Speaker) -->
+    <Style x:Key="MuteIconButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="{StaticResource CharcoalMutedBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent" CornerRadius="6">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource CharcoalBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Custom Soft UI Recessed Volume Slider -->
+    <Style x:Key="SliderRepeatButtonTransparentStyle" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent" Height="18" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SliderActiveFillButtonStyle" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Grid Height="18" Background="Transparent">
+                        <Border Height="6"
+                                VerticalAlignment="Center"
+                                CornerRadius="3,0,0,3"
+                                Background="{StaticResource CobaltBrush}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SoftSliderThumbStyle" TargetType="Thumb">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border x:Name="ThumbCircle"
+                            Width="16"
+                            Height="16"
+                            CornerRadius="999"
+                            Background="{StaticResource IvoryHighlightBrush}"
+                            BorderThickness="1"
+                            BorderBrush="{StaticResource IvoryBevelRim}"
+                            Effect="{StaticResource SliderThumbShadow}" />
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ThumbCircle" Property="BorderBrush" Value="{StaticResource SkyBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="ThumbCircle" Property="BorderBrush" Value="{StaticResource CobaltBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SoftVolumeSliderStyle" TargetType="Slider">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsMoveToPointEnabled" Value="True" />
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="100" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid VerticalAlignment="Center" Height="20" Background="Transparent">
+                        <!-- Recessed 6px Track with subtle top/bottom inset hairlines -->
+                        <Border Height="6"
+                                VerticalAlignment="Center"
+                                CornerRadius="3"
+                                Background="{StaticResource VolumeTrackFill}"
+                                BorderThickness="0,1,0,0"
+                                BorderBrush="{StaticResource VolumeTrackTopInset}">
+                            <Border CornerRadius="3"
+                                    BorderThickness="0,0,0,1"
+                                    BorderBrush="{StaticResource VolumeTrackBottomInset}" />
+                        </Border>
+
+                        <Track x:Name="PART_Track" VerticalAlignment="Center">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Style="{StaticResource SliderActiveFillButtonStyle}"
+                                              Command="Slider.DecreaseLarge" />
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Style="{StaticResource SliderRepeatButtonTransparentStyle}"
+                                              Command="Slider.IncreaseLarge" />
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource SoftSliderThumbStyle}" />
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>
