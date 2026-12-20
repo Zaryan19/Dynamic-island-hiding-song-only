@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Music Island"
         Width="408"
-        Height="162"
+        Height="166"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -17,7 +17,9 @@
         PreviewMouseWheel="OnWindowPreviewMouseWheel">
 
     <!-- 24px transparent margin on all sides prevents DropShadowEffect clipping while remaining click-through. -->
-    <Grid Background="Transparent">
+    <Grid Background="Transparent"
+          UseLayoutRounding="True"
+          SnapsToDevicePixels="True">
 
         <!-- STATE 1: COLLAPSED THIN GLASS HANDLE
              Invisible 88x14 hit target (#01000000) around the 72x4 thin bar makes clicking effortless
@@ -38,22 +40,25 @@
                     Width="72"
                     Height="4"
                     CornerRadius="2"
+                    BorderThickness="1"
+                    BorderBrush="{StaticResource HandlePausedBorderBrush}"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Background="{StaticResource HandlePausedBrush}"
-                    Effect="{StaticResource HandleGlowShadow}" />
+                    Effect="{StaticResource HandleAmbientShadow}" />
         </Border>
 
-        <!-- STATE 2: EXPANDED DEEP SAPPHIRE GLASS ISLAND (360 x 114) -->
+        <!-- STATE 2: EXPANDED LIGHT LIQUID GLASS ISLAND (360 x 118, CornerRadius 22) -->
+        <!-- Layer 1: Outer 1px Hairline Border (#3864748B) + Frosted Liquid Glass Fill + Neutral Ambient Shadow -->
         <Border x:Name="IslandContainer"
                 Width="72"
                 Height="4"
                 Margin="24,24,24,24"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Top"
-                CornerRadius="20"
+                CornerRadius="22"
                 BorderThickness="1"
-                BorderBrush="{StaticResource GlassSpecularRim}"
+                BorderBrush="{StaticResource GlassOuterRim}"
                 Background="{StaticResource GlassPanelBackground}"
                 Effect="{StaticResource GlassIslandShadow}"
                 Visibility="Collapsed"
@@ -62,25 +67,32 @@
                 PreviewMouseDown="OnIslandUserInteraction">
 
             <Grid>
-                <!-- Subtle Inner Top Gloss Sheen to convey glass curvature -->
-                <Border Height="28"
+                <!-- Layer 2: Inner 1.2px Specular Glass Edge offset 1px inside the outer hairline -->
+                <Border CornerRadius="21"
+                        BorderThickness="1.2"
+                        BorderBrush="{StaticResource GlassInnerSpecularRim}"
+                        IsHitTestVisible="False" />
+
+                <!-- Layer 3: Top Curved Gloss Highlight (~32% of 118px = 38px) clipped cleanly to capsule -->
+                <Border Height="38"
+                        Margin="1,1,1,0"
                         VerticalAlignment="Top"
-                        CornerRadius="19,19,0,0"
+                        CornerRadius="21,21,0,0"
                         Background="{StaticResource GlassTopSheen}"
                         IsHitTestVisible="False" />
 
                 <!-- 3-Row Compact Control Content -->
                 <Grid x:Name="ExpandedPanel"
                       Opacity="0"
-                      Margin="16,11,16,11">
+                      Margin="16,12,16,12">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <!-- Row 1: Truncated 1-line Song Title (Left) + Clickable Source Badge (Right) -->
-                    <Grid Grid.Row="0" Margin="0,0,0,7">
+                    <!-- Row 1: Truncated 1-line Song Title (Left) + Clickable Milky Glass Source Badge (Right) -->
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -104,7 +116,7 @@
                                          Height="5"
                                          Margin="0,0,5,0"
                                          VerticalAlignment="Center"
-                                         Fill="{StaticResource SoftIceTextBrush}" />
+                                         Fill="{StaticResource PausedDotBrush}" />
                                 <TextBlock x:Name="SourceLabel"
                                            Style="{StaticResource TextCaptionStyle}"
                                            Text="NO MEDIA" />
@@ -181,13 +193,13 @@
                                           Width="10.5" Height="12"
                                           Margin="1.5,0,0,0"
                                           Stretch="Uniform"
-                                          Fill="White"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                           Visibility="Visible"
                                           Data="M 1,0.5 L 11,6 L 1,11.5 Z" />
                                     <Path x:Name="PauseIcon"
                                           Width="9.5" Height="12"
                                           Stretch="Uniform"
-                                          Fill="White"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                           Visibility="Collapsed"
                                           Data="M 0,0.5 L 3.2,0.5 L 3.2,11.5 L 0,11.5 Z M 6.3,0.5 L 9.5,0.5 L 9.5,11.5 L 6.3,11.5 Z" />
                                 </Grid>

@@ -17,7 +17,7 @@ public partial class IslandWindow : Window
     private const double CollapsedHandleWidth = 72;
     private const double CollapsedHandleHeight = 4;
     private const double ExpandedWidth = 360;
-    private const double ExpandedHeight = 114;
+    private const double ExpandedHeight = 118;
     private const double TopGapPx = 4;
     private const double ShadowMargin = 24;
 
@@ -178,8 +178,8 @@ public partial class IslandWindow : Window
         UpdateThinHandleVisuals();
 
         ExpandedStatusDot.Fill = state.IsPlaying
-            ? (Brush)FindResource("ElectricAzureBrush")
-            : (Brush)FindResource("SoftIceTextBrush");
+            ? (Brush)FindResource("PlayingDotBrush")
+            : (Brush)FindResource("PausedDotBrush");
 
         SourceLabel.Text = state.DisplaySourceName;
         TitleText.Text = state.Title;
@@ -206,17 +206,18 @@ public partial class IslandWindow : Window
 
     private void UpdateThinHandleVisuals()
     {
-        if (_isHandleHovered)
+        if (_currentMedia.IsPlaying)
         {
-            ThinHandleBar.Background = (Brush)FindResource("HandleHoverBrush");
-            ThinHandleBar.Opacity = 1.0;
-            return;
+            ThinHandleBar.Background = (Brush)FindResource(_isHandleHovered ? "HandlePlayingHoverBrush" : "HandlePlayingBrush");
+            ThinHandleBar.BorderBrush = (Brush)FindResource("HandlePlayingBorderBrush");
+        }
+        else
+        {
+            ThinHandleBar.Background = (Brush)FindResource(_isHandleHovered ? "HandlePausedHoverBrush" : "HandlePausedBrush");
+            ThinHandleBar.BorderBrush = (Brush)FindResource("HandlePausedBorderBrush");
         }
 
-        ThinHandleBar.Background = _currentMedia.IsPlaying
-            ? (Brush)FindResource("HandlePlayingBrush")
-            : (Brush)FindResource("HandlePausedBrush");
-        ThinHandleBar.Opacity = 0.92;
+        ThinHandleBar.Opacity = 1.0;
     }
 
     // Strict click-to-open: hovering the thin handle only brightens it subtly; never expands.

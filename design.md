@@ -1,13 +1,13 @@
-# Design System: DEEP SAPPHIRE GLASS (Music Island)
+# Design System: LIGHT LIQUID GLASS (Music Island)
 
-Dokumen ini adalah spesifikasi desain **Deep Sapphire Glass** (*Monochrome Dark Translucent Glass*) untuk aplikasi **Windows Dynamic Island Ultra-Light** (`Themes/GlassTheme.xaml`).
+Dokumen ini adalah spesifikasi desain **Light Liquid Glass** (*Airy Frosted Glass & Soft Periwinkle Accents*) untuk aplikasi **Windows Dynamic Island Ultra-Light** (`Themes/GlassTheme.xaml`).
 
 ---
 
 ## 1. Filosofi Visual
-* **Deep Translucent Glass:** Permukaan kaca gelap tembus pandang berbasis gradasi biru safir monokrom yang harmonis—tanpa pencampuran warna yang bertabrakan.
-* **Specular Glass Lighting:** Ilusi kaca lengkung diciptakan melalui kombinasi *specular rim border* `1px` dari sudut kiri-atas (biru es terang) ke kanan-bawah (redup), dipadukan dengan *inner top sheen* tipis di bagian atas panel.
-* **Ultra-Minimal Idle Presence:** Saat tidak digunakan, panel otomatis menyusut menjadi **garis tipis (thin glass handle)** di tengah atas layar agar tidak mengganggu tab browser maupun judul jendela.
+* **Calm, Airy Liquid Glass:** Permukaan kaca bening buram (*frosted clear glass*) yang ringan, tenang, dan tetap terbaca tajam di atas wallpaper terang maupun gelap (termasuk jendela browser putih).
+* **Triple-Layer Glass Rim:** Menggunakan tiga lapis tepi kaca (outer hairline slate, inner specular white edge, dan top curved gloss highlight) dengan bayangan ambien netral—tanpa *colored glow* atau warna gelap/neon.
+* **Soft Periwinkle Focal Accent:** Aksen biru periwinkle lembut (`#95B8EB` → `#739CE0`) dengan ikon gelap tajam (`#111318`) khusus untuk kontrol aktif (Play/Pause, progress/volume fill, dan status *Playing*).
 
 ---
 
@@ -15,14 +15,18 @@ Dokumen ini adalah spesifikasi desain **Deep Sapphire Glass** (*Monochrome Dark 
 
 | Nama Token | Hex (ARGB / RGB) | Peran & Penggunaan |
 | :--- | :--- | :--- |
-| **Midnight Navy Glass** | `#D903195B` | Bagian atas latar panel kaca (~85% opacity). |
-| **Royal Cobalt Glass** | `#CC0B2CB1` | Bagian bawah latar panel kaca (~80% opacity). |
-| **Vibrant Sapphire** | `#1951FC` | Stop bawah tombol utama Play/Pause, stop awal *active fill* slider, dan *blue glow*. |
-| **Electric Azure** | `#3781FC` | Stop atas tombol Play/Pause, stop tengah *active fill* slider, dan warna *thin handle* saat *Playing* (`#AA3781FC`). |
-| **Ice Blue** | `#CBE9FD` | Sorotan tepi kaca (*specular rim* `#99CBE9FD`), *inner top sheen* (`#28CBE9FD` → Transparent), ujung *active fill*, *slider thumb* bercahaya, dan *thin handle* saat *Paused* (`#88CBE9FD`). |
-| **Pure White** | `#FFFFFF` | Teks judul lagu dan ikon kontrol utama (Prev, Play/Pause, Next). |
-| **Soft Ice Text** | `#B3CBE9FD` | Badge sumber aplikasi (`BRAVE`/`SPOTIFY`), timestamp (`01:24 / 03:45`), angka volume, dan ikon speaker. |
-| **Dark Track** | `#3303195B` | Trek kosong (*inactive track*) pada Progress/Seek Bar dan Volume Slider. |
+| **Frosted Glass Fill** | `#E0FFFFFF` (`0.0`) → `#B8F4F6F9` (`0.18`) → `#A8EEF1F6` (`0.78`) → `#D4FFFFFF` (`1.0`) | Gradasi vertikal badan panel utama yang meniru kaca lengkung tebal. |
+| **Outer Glass Hairline** | `#3864748B` | Border luar `1px` agar tepi kaca tetap jelas di atas latar putih/terang. |
+| **Inner Specular Edge** | `#F5FFFFFF` (`0.0`) → `#40FFFFFF` (`0.5`) → `#C0FFFFFF` (`1.0`) | Border spekular dalam `1.2px`, offset `1px` di dalam hairline luar. |
+| **Top Curved Gloss** | `#55FFFFFF` → `#00FFFFFF` | Lapisan kilau putih lembut di ~32% atas kapsul (`38px`). |
+| **Periwinkle Glass (Primary)** | `#D895B8EB` → `#E6739CE0` (hover: `#F083AAE8` → `#F0648FD6`) | Tombol utama Play/Pause dengan inner top highlight `#CCFFFFFF` dan border luar `#404A76BA`. |
+| **Milky White Glass (Secondary)** | `#CCF7F8FA` → `#B8E6EAF0` (hover: `#E8FFFFFF`) | Tombol Prev/Next dan badge sumber aplikasi, border `#E6FFFFFF` → `#3894A3B8`. |
+| **Primary Ink** | `#111318` | Judul lagu dan ikon di dalam tombol Play/Pause. |
+| **Secondary Ink** | `#1A1D24` / `#1E293B` | Ikon tombol Prev/Next (`#1A1D24`) dan teks Source Badge (`#1E293B`). |
+| **Muted Ink** | `#4B5563` | Timestamp (`01:24 / 03:45`), angka volume, dan ikon speaker. |
+| **Slider Track** | `#2864748B` + bottom rim `#80FFFFFF` | Trek cekung bening pada Progress/Seek Bar & Volume Slider. |
+| **Slider Active Fill** | `#739CE0` → `#95B8EB` | Isi aktif periwinkle lembut. |
+| **Slider Thumb** | `#FFFFFF` + border `#3064748B` | Kenop bulat putih susu (`12px × 12px`) dengan bayangan netral lembut. |
 
 ---
 
@@ -32,60 +36,39 @@ Dokumen ini adalah spesifikasi desain **Deep Sapphire Glass** (*Monochrome Dark 
 
 | Token | Ukuran | Weight | Warna | Penggunaan |
 | :--- | :--- | :--- | :--- | :--- |
-| `TextTitleStyle` | `13px` | SemiBold (`600`) | `#FFFFFF` | Judul lagu (1 baris, `TextTrimming="CharacterEllipsis"`). |
-| `TextCaptionStyle` | `9.5px` | SemiBold (`600`) | `#B3CBE9FD` | Nama sumber aplikasi UPPERCASE dalam badge pill (`BRAVE`, `SPOTIFY`). |
-| `TextNumericStyle` | `10.5px` | Medium (`500`) | `#B3CBE9FD` | Timestamp durasi (`mm:ss`) & persentase volume (*tabular numerals*). |
+| `TextTitleStyle` | `13px` | SemiBold (`600`) | `#111318` | Judul lagu (1 baris, `TextTrimming="CharacterEllipsis"`). |
+| `TextCaptionStyle` | `9.5px` | Medium (`500`) | `#1E293B` | Badge sumber aplikasi UPPERCASE (`BRAVE`, `SPOTIFY`). |
+| `TextNumericStyle` | `10.5px` | Medium (`500`) | `#4B5563` | Timestamp (`mm:ss`) & persentase volume (*tabular numerals*). |
 
 ---
 
-## 4. Elevasi, Cahaya & Bentuk (Geometry)
+## 4. Elevasi, Cahaya & Geometri
 
-### A. Glass Panel (Expanded Container)
-* **Fill:** Gradasi vertikal `#D903195B` → `#CC0B2CB1`.
-* **Specular Rim (`1px` Border):** Gradasi diagonal (`0,0` → `1,1`) `#99CBE9FD` → `#443781FC` → `#221951FC`.
-* **Inner Top Sheen:** Lapisan tipis `28px` di tepi atas dalam panel dengan gradasi vertikal `#28CBE9FD` → `#00CBE9FD` (`IsHitTestVisible="False"`).
-* **Drop Shadow:** Bayangan gelap lembut (`Color: #020B2B`, `Opacity: 0.52`, `BlurRadius: 22`, `ShadowDepth: 8`).
-* **Border Radius:** `CornerRadius="20"`.
-
-### B. Tombol & Slider
-* **Play/Pause (Primary Glass Pill — `34px × 34px`):** Gradasi `#3781FC` → `#1951FC`, border atas `#80CBE9FD` → `#221951FC`, dan *blue glow* (`#1951FC`, `BlurRadius: 14`, `Opacity: 0.55`).
-* **Prev / Next (Secondary Translucent — `28px × 28px`):** Latar `#1F3781FC` dengan rim `#38CBE9FD`, menjadi `#403781FC` saat *hover*.
-* **Progress / Seek Bar & Volume Slider:** Trek tinggi `4px` warna `#3303195B` (`CornerRadius="2"`), *active fill* gradasi horizontal `#1951FC` → `#3781FC` → `#CBE9FD`, dan *thumb* lingkaran `11px × 11px` warna `#CBE9FD` dengan *glow* lembut.
+* **Expanded Panel:** `360px × 118px`, `CornerRadius="22"` (border dalam `CornerRadius="21"`).
+* **Bottom Ambient Shadow:** `Color="#182030"`, `Opacity="0.14"`, `BlurRadius="22"`, `ShadowDepth="6"`, `Direction="270"` (bayangan netral, tanpa *blue glow*).
+* **Full Pill Geometry:** Semua tombol & badge memakai `CornerRadius` = setengah tinggi (`34px` → `17`, `28px` → `14`, `20px` → `10`, `12px` → `6`, `4px` → `2`).
+* **Crisp DPI Rendering:** `UseLayoutRounding="True"` dan `SnapsToDevicePixels="True"` pada kontainer akar agar tepi kaca `1px` tetap tajam di semua skala DPI Windows.
 
 ---
 
-## 5. Blueprint Komponen Dynamic Island
+## 5. Blueprint Komponen
 
-### State 1: Collapsed Thin Glass Handle (Mode Diam)
-* **Visual Bar:** `72px × 4px`, `CornerRadius="2"`, semi-transparan `#88CBE9FD` (*Paused*) atau `#AA3781FC` (*Playing*) dengan *glow* halus.
-* **Invisible Hit Target:** Area klik `88px × 14px` (`Background="#01000000"`) mengelilingi garis tipis agar mudah diklik tanpa menghalangi tab browser di kiri/kanannya. Area di luar `88px × 14px` 100% *click-through*.
-* **Interaksi:**
-  * *Hover:* Hanya menerangkan garis tipis secara lembut (`#DDCBE9FD`), **tidak** membuka island.
-  * *Click:* Memicu animasi *expand* ke panel kaca penuh.
+### State 1: Collapsed Thin Glass Handle (`72px × 4px`)
+* Dibungkus *invisible hit target* `88px × 14px` (`#01000000`) agar mudah diklik tanpa menghalangi tab browser.
+* **Paused / Idle:** `#B8FFFFFF` dengan border `1px` `#40475569`.
+* **Playing:** Periwinkle lembut `#CC739CE0` dengan border `1px` `#404A76BA`.
+* **Hover:** Mencerah lembut ke `#F2FFFFFF` (*Paused*) atau `#EE8DB1E5` (*Playing*), **tidak** membuka panel.
+* **Click:** Membuka panel penuh (`220ms`, `CubicEase`).
 
-### State 2: Expanded Glass Island (`360px × 114px`)
-Padding dalam `16px 11px`, terbagi dalam **3 baris ringkas**:
-1. **Baris 1 (Judul + Badge Sumber):**
-   * **Kiri:** Judul lagu 1 baris (`#FFFFFF`, `CharacterEllipsis`).
-   * **Kanan:** Badge pill sumber aplikasi (`BRAVE` / `SPOTIFY`) dengan indikator titik status — klik untuk berpindah sesi jika ada >1 media aktif.
-2. **Baris 2 (Interactive Progress / Seek Bar):**
-   * **Kiri:** Waktu berjalan (`mm:ss`, tabular `#B3CBE9FD`).
-   * **Tengah:** Slider progres interaktif (klik langsung atau *drag* untuk *scrubbing*).
-   * **Kanan:** Durasi total (`mm:ss`, tabular `#B3CBE9FD`).
-3. **Baris 3 (Kontrol Transport + Per-App Volume):**
-   * **Kiri:** Grup tombol **Prev** (`28×28`), **Play/Pause** (`34×34` Sapphire Glow), **Next** (`28×28`).
-   * **Kanan:** Ikon speaker (*Mute/Unmute*), slider volume per-aplikasi ringkas, dan angka persentase (`#B3CBE9FD`), mendukung *mouse wheel scroll*.
+### State 2: Expanded Light Liquid Glass Island (`360px × 118px`)
+Padding dalam `16px 12px`, tersusun dalam **3 baris ringkas**:
+1. **Baris 1:** Judul lagu 1 baris (`#111318`) di kiri + badge kapsul putih susu (`BRAVE` / `SPOTIFY`, klik untuk berpindah sesi) di kanan.
+2. **Baris 2:** Interactive Progress / Seek Bar (`mm:ss` kiri, slider periwinkle dengan kenop putih tengah, total `mm:ss` kanan).
+3. **Baris 3:** Transport controls (**Prev** `28×28`, **Play/Pause** `34×34` periwinkle glass dengan ikon `#111318`, **Next** `28×28`) di kiri + per-app **Volume Slider** (*mute* + *mouse wheel*) di kanan.
 
 ---
 
-## 6. Animasi & Motion
-* **Expand:** `220ms` (`CubicEase`, `EaseOut`) dari `72×4` → `360×114` disertai *fade-in* konten.
-* **Collapse (Auto-Hide / Outside Click / `Esc`):** `190ms` (`CubicEase`, `EaseOut`) kembali menyusut menjadi garis tipis `72×4` setelah 5 detik tanpa interaksi, klik di luar panel, atau menekan `Esc`.
-* **Button Press:** Skala turun halus ke `0.93` selama `80ms`.
-
----
-
-## 7. Catatan Implementasi WPF (.NET 8)
-* **Window Margin `24px`:** `Window` berukuran tetap `408px × 162px` (`360+48` × `114+48`) dengan `AllowsTransparency="True"` dan `Background="Transparent"` agar *drop shadow* tidak terpotong dan area kosong di sekitar panel tetap *click-through*.
-* **Zero Focus Stealing:** Kombinasi `WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, dan `WM_MOUSEACTIVATE` → `MA_NOACTIVATE`.
-* **Expanded-Only Timers:** `DispatcherTimer` (500ms untuk progres & 5 detik untuk *auto-hide*) langsung dihentikan saat *collapse* ke garis tipis agar penggunaan CPU *idle* tetap mendekati 0%.
+## 6. Animasi & Efisiensi
+* **Expand / Collapse:** `220ms` / `190ms` (`CubicEase`, `EaseOut`). Otomatis menyusut setelah 5 detik tanpa interaksi, klik di luar panel, atau menekan `Esc`.
+* **Button Press:** Skala turun ke `0.93` selama `80ms`.
+* **Idle CPU ~0%:** Semua *global hook* dan `DispatcherTimer` (`500ms` progres & `5s` *auto-hide*) langsung dihentikan saat menyusut ke garis tipis.
