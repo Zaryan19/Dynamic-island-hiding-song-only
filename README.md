@@ -122,3 +122,4 @@ dotnet build .\MusicIsland\MusicIsland.csproj -c Release
 
 - **Per-Process Browser Volume (Not Per-Tab):** WASAPI operates at the process level (`brave.exe`, `chrome.exe`, `msedge.exe`), so changing volume for a browser affects all tabs in that browser.
 - **Media-Key Fallback Routing:** When GSMTC skip calls return `false` and MusicIsland falls back to `SendInput` (`VK_MEDIA_NEXT_TRACK` / `VK_MEDIA_PREV_TRACK`), Windows delivers the key to whichever app currently holds hardware media-key focus—another open desktop player (e.g., Spotify) may intercept it if both are running simultaneously.
+- **YouTube Mix / Auto-Generated Playlists (Browser):** Next/Previous skipping can occasionally be inconsistent on YouTube Mix pages in Chromium browsers (Brave, Chrome, Edge) due to how YouTube web handles Media Session events. Regular YouTube videos, YouTube Music, Spotify, and standalone players work normally.

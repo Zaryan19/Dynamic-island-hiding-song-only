@@ -5,6 +5,16 @@ namespace MusicIsland.Core.Media;
 
 internal sealed class MediaController : IDisposable
 {
+    private static readonly HashSet<string> ChromiumBrowsers = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "brave",
+        "chrome",
+        "msedge"
+    };
+
+    private static readonly TimeSpan SkipCooldown = TimeSpan.FromMilliseconds(600);
+    private static readonly TimeSpan BrowserSkipConfirmDelay = TimeSpan.FromMilliseconds(400);
+
     private readonly object _sync = new();
     private readonly Dictionary<GlobalSystemMediaTransportControlsSession, string> _trackedSessions = new();
     private readonly Dictionary<string, DateTime> _lastActiveUtc = new(StringComparer.OrdinalIgnoreCase);
@@ -13,6 +23,8 @@ internal sealed class MediaController : IDisposable
     private GlobalSystemMediaTransportControlsSession? _activeSession;
     private string? _manualSelectedAppId;
     private int _refreshVersion;
+    private int _skipSequence;
+    private long _lastSkipUtcTicks;
     private bool _disposed;
 
     public MediaSessionState CurrentState { get; private set; } = MediaSessionState.Empty;
@@ -55,46 +67,74 @@ internal sealed class MediaController : IDisposable
         }
     }
 
-    public async Task NextAsync()
+    public Task NextAsync() => SkipWithFallbackAsync(isNext: true);
+
+    public Task PreviousAsync() => SkipWithFallbackAsync(isNext: false);
+
+    private async Task SkipWithFallbackAsync(bool isNext)
     {
         var session = GetActiveSessionSnapshot();
         if (session is null)
             return;
 
-        bool skipped = false;
-        try
-        {
-            // Always attempt skip regardless of Controls.IsNextEnabled (YouTube mixes/playlists often report false transiently)
-            skipped = await session.TrySkipNextAsync();
-        }
-        catch
-        {
-            // Fall through to media-key fallback
-        }
-
-        if (!skipped)
-            NativeMethods.SendMediaKey(NativeMethods.VK_MEDIA_NEXT_TRACK);
-    }
-
-    public async Task PreviousAsync()
-    {
-        var session = GetActiveSessionSnapshot();
-        if (session is null)
+        // Cooldown prevents rapid double-clicks from stacking overlapping fallbacks and double-skipping
+        long nowTicks = DateTime.UtcNow.Ticks;
+        long prevTicks = Volatile.Read(ref _lastSkipUtcTicks);
+        if (nowTicks - prevTicks < SkipCooldown.Ticks)
             return;
 
+        Volatile.Write(ref _lastSkipUtcTicks, nowTicks);
+        int skipId = Interlocked.Increment(ref _skipSequence);
+
+        var beforeState = CurrentState;
+        string beforeTitle = beforeState.Title;
+        TimeSpan beforePos = beforeState.GetCurrentPosition(DateTimeOffset.Now);
+        bool isChromium = ChromiumBrowsers.Contains(beforeState.ProcessNameHint);
+        ushort fallbackVk = isNext ? NativeMethods.VK_MEDIA_NEXT_TRACK : NativeMethods.VK_MEDIA_PREV_TRACK;
+
         bool skipped = false;
         try
         {
-            // Always attempt skip regardless of Controls.IsPreviousEnabled
-            skipped = await session.TrySkipPreviousAsync();
+            // Always attempt skip regardless of Controls.IsNextEnabled/IsPreviousEnabled
+            skipped = isNext
+                ? await session.TrySkipNextAsync()
+                : await session.TrySkipPreviousAsync();
         }
         catch
         {
-            // Fall through to media-key fallback
+            // Fall through to immediate media-key fallback
         }
 
         if (!skipped)
-            NativeMethods.SendMediaKey(NativeMethods.VK_MEDIA_PREV_TRACK);
+        {
+            NativeMethods.SendMediaKey(fallbackVk);
+            return;
+        }
+
+        // Only Chromium browsers (Brave/Chrome/Edge) silently ignore Mix/Playlist skips while returning true
+        if (!isChromium)
+            return;
+
+        await Task.Delay(BrowserSkipConfirmDelay);
+
+        if (_disposed || skipId != Volatile.Read(ref _skipSequence))
+            return;
+
+        var afterState = CurrentState;
+        bool titleChanged = !string.Equals(afterState.Title, beforeTitle, StringComparison.Ordinal);
+        bool sessionChanged = !string.Equals(afterState.SourceAppId, beforeState.SourceAppId, StringComparison.OrdinalIgnoreCase);
+
+        bool rewoundToStart = false;
+        if (!isNext && beforePos >= TimeSpan.FromSeconds(3))
+        {
+            TimeSpan afterPos = afterState.GetCurrentPosition(DateTimeOffset.Now);
+            rewoundToStart = afterPos < TimeSpan.FromSeconds(3);
+        }
+
+        if (!titleChanged && !sessionChanged && !rewoundToStart)
+        {
+            NativeMethods.SendMediaKey(fallbackVk);
+        }
     }
 
     public async Task SeekAsync(TimeSpan offsetFromStart)

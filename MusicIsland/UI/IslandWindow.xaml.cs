@@ -101,6 +101,8 @@ public partial class IslandWindow : Window
         _fullscreenMonitor.Start();
 
         PositionAtTopCenter();
+        // Defer until Show() finishes so Visibility.Hidden is not overwritten by ShowWindow
+        Dispatcher.BeginInvoke(UpdateWindowVisibility);
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -146,7 +148,7 @@ public partial class IslandWindow : Window
 
     private void UpdateWindowVisibility()
     {
-        bool shouldShow = !_isManuallyHidden && !_isFullscreenHidden;
+        bool shouldShow = _currentMedia.HasSession && !_isManuallyHidden && !_isFullscreenHidden;
         Visibility target = shouldShow ? Visibility.Visible : Visibility.Hidden;
         if (Visibility != target)
             Visibility = target;
@@ -175,7 +177,20 @@ public partial class IslandWindow : Window
     {
         _currentMedia = state;
 
+        if (!state.HasSession)
+        {
+            if (_isExpanded)
+                Collapse();
+
+            HandleHitTarget.Visibility = Visibility.Collapsed;
+        }
+        else if (!_isExpanded && IslandContainer.Visibility != Visibility.Visible)
+        {
+            HandleHitTarget.Visibility = Visibility.Visible;
+        }
+
         UpdateThinHandleVisuals();
+        UpdateWindowVisibility();
 
         SourceLabel.Text = state.DisplaySourceName;
         TitleText.Text = state.Title;
@@ -304,7 +319,8 @@ public partial class IslandWindow : Window
             {
                 IslandContainer.Visibility = Visibility.Collapsed;
                 UpdateThinHandleVisuals();
-                HandleHitTarget.Visibility = Visibility.Visible;
+                HandleHitTarget.Visibility = _currentMedia.HasSession ? Visibility.Visible : Visibility.Collapsed;
+                UpdateWindowVisibility();
             }
         };
 
