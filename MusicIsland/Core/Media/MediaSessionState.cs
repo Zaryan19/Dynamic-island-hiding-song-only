@@ -9,8 +9,37 @@ internal sealed record MediaSessionState(
     bool IsPlaying,
     bool CanNext,
     bool CanPrevious,
-    int SessionCount)
+    int SessionCount,
+    TimeSpan StartTime,
+    TimeSpan EndTime,
+    TimeSpan Position,
+    DateTimeOffset LastUpdatedTime)
 {
+    public TimeSpan Duration => EndTime > StartTime ? EndTime - StartTime : TimeSpan.Zero;
+
+    public bool HasTimeline => Duration > TimeSpan.Zero;
+
+    public TimeSpan GetCurrentPosition(DateTimeOffset now)
+    {
+        if (!HasTimeline)
+            return TimeSpan.Zero;
+
+        TimeSpan pos = Position;
+        if (IsPlaying && LastUpdatedTime != DateTimeOffset.MinValue)
+        {
+            TimeSpan elapsed = now - LastUpdatedTime;
+            if (elapsed > TimeSpan.Zero)
+                pos += elapsed;
+        }
+
+        if (pos < StartTime)
+            pos = StartTime;
+        else if (pos > EndTime)
+            pos = EndTime;
+
+        return pos - StartTime;
+    }
+
     public static MediaSessionState Empty { get; } = new(
         HasSession: false,
         SourceAppId: string.Empty,
@@ -20,7 +49,11 @@ internal sealed record MediaSessionState(
         IsPlaying: false,
         CanNext: false,
         CanPrevious: false,
-        SessionCount: 0);
+        SessionCount: 0,
+        StartTime: TimeSpan.Zero,
+        EndTime: TimeSpan.Zero,
+        Position: TimeSpan.Zero,
+        LastUpdatedTime: DateTimeOffset.MinValue);
 }
 
 internal static class AppSourceNormalizer

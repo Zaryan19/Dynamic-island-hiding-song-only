@@ -88,19 +88,23 @@ internal sealed class TrayIconHelper : IDisposable
     {
         var group = new DrawingGroup();
 
-        // Rounded Ivory pill body with subtle border
+        // Deep Sapphire Glass pill body with icy specular rim
         var pillRect = new RectangleGeometry(new Rect(1, 5, 30, 22), 11, 11);
-        var ivoryFill = new SolidColorBrush(Color.FromRgb(0xF4, 0xF2, 0xEC));
-        var rimPen = new Pen(new SolidColorBrush(Color.FromRgb(0x1F, 0x25, 0x2D)), 1.5);
-        group.Children.Add(new GeometryDrawing(ivoryFill, rimPen, pillRect));
+        var glassFill = new LinearGradientBrush(
+            Color.FromRgb(0x03, 0x19, 0x5B),
+            Color.FromRgb(0x0B, 0x2C, 0xB1),
+            new Point(0, 0),
+            new Point(0, 1));
+        var rimPen = new Pen(new SolidColorBrush(Color.FromRgb(0xCB, 0xE9, 0xFD)), 1.5);
+        group.Children.Add(new GeometryDrawing(glassFill, rimPen, pillRect));
 
-        // Cobalt status dot on the left
-        var cobaltDot = new EllipseGeometry(new Point(10.5, 16), 4.2, 4.2);
-        var cobaltBrush = new SolidColorBrush(Color.FromRgb(0x14, 0x59, 0xF5));
-        group.Children.Add(new GeometryDrawing(cobaltBrush, null, cobaltDot));
+        // Vibrant sapphire dot on the left
+        var sapphireDot = new EllipseGeometry(new Point(10.5, 16), 4.2, 4.2);
+        var sapphireBrush = new SolidColorBrush(Color.FromRgb(0x37, 0x81, 0xFC));
+        group.Children.Add(new GeometryDrawing(sapphireBrush, null, sapphireDot));
 
-        // Subtle Charcoal mini-bars on the right
-        var barBrush = new SolidColorBrush(Color.FromRgb(0x1F, 0x25, 0x2D));
+        // Ice-blue mini-bars on the right
+        var barBrush = new SolidColorBrush(Color.FromRgb(0xCB, 0xE9, 0xFD));
         group.Children.Add(new GeometryDrawing(barBrush, null, new RectangleGeometry(new Rect(18, 13.5, 2.2, 5), 1, 1)));
         group.Children.Add(new GeometryDrawing(barBrush, null, new RectangleGeometry(new Rect(21.5, 11.5, 2.2, 9), 1, 1)));
         group.Children.Add(new GeometryDrawing(barBrush, null, new RectangleGeometry(new Rect(25, 13, 2.2, 6), 1, 1)));

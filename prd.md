@@ -1,116 +1,104 @@
-# Design System: SOFT / SYSTEM (Music Island Edition)
+# Product Requirements Document (PRD): Music Island Ultra-Light (Windows)
 
-Dokumen ini adalah spesifikasi desain yang diturunkan dari studi antarmuka **SOFT / SYSTEM** (*Ivory Surfaces & Cobalt Accents*), diadaptasi secara khusus untuk aplikasi **Windows Dynamic Island Ultra-Light** (Click-to-Open, Play/Pause, Prev/Next, dan Per-App Volume).
+## 1. Document Metadata & Overview
 
----
+| Atribut | Detail |
+| :--- | :--- |
+| **Nama Produk** | Music Island |
+| **Versi Dokumen** | 2.0 (Deep Sapphire Glass + Seek Bar + Thin Handle Auto-Hide) |
+| **Platform Target** | Windows 10 (build 19041+) & Windows 11 (x64) |
+| **Tech Stack** | C# + WPF (`.NET 8`, `net8.0-windows10.0.19041.0`) + `NAudio.Wasapi` + `H.NotifyIcon.Wpf` |
+| **Referensi Desain** | `design.md` (*Deep Sapphire Glass — Monochrome Dark Translucent Glass*) |
+| **Status** | Active Implementation |
 
-## 1. Filosofi Visual
-* **Cleaner, Kinder, Brighter:** Permukaan terang dan hangat (*warm off-white*) yang terasa ramah di mata, jauh dari kesan kaku atau *dark-mode* berat yang umum dipakai utilitas Windows.
-* **Refined Soft UI (Tactile, bukan Neumorphism buram):** Menggunakan elevasi lembut dengan sumber cahaya konsisten dari **kiri-atas ($135^\circ$)**—menghasilkan *highlight* putih tipis di tepi atas/kiri dan bayangan hangat lembut di tepi bawah/kanan, namun tetap menjaga kontras tinggi agar mudah dibaca sekilas.
-* **Focal Accent:** Warna **Cobalt** hanya digunakan untuk aksi utama (*Play/Pause*) dan indikator aktif (*Volume Fill*, *Playing Dot*) agar mata langsung menangkap status media dalam sepersekian detik.
-
----
-
-## 2. Color Palette & Design Tokens
-
-Berdasarkan 5 warna inti pada palet **SOFT / SYSTEM**, berikut token warna beserta pemetaan perannya:
-
-| Nama | Hex | RGB / Alpha | Peran & Penggunaan |
-| :--- | :--- | :--- | :--- |
-| **Cobalt** | `#1459F5` | `rgb(20, 89, 245)` | Aksi utama (tombol Play/Pause), isi aktif (*active fill*) pada Volume Slider, indikator lagu sedang diputar (*Playing*). |
-| **Cobalt Light** *(Gradasi Atas)* | `#266BFF` | `rgb(38, 107, 255)` | *Top-left highlight* halus pada tombol Cobalt agar terasa membulat 3D. |
-| **Cobalt Deep** *(Gradasi Bawah)* | `#0D46CC` | `rgb(13, 70, 204)` | *Bottom-right depth* halus pada tombol Cobalt & *pressed state*. |
-| **Sky** | `#5798FA` | `rgb(87, 152, 250)` | Aksen sekunder, *hover state* lembut, atau badge sumber aplikasi (Brave/Spotify). |
-| **Mist** | `#CFD5DF` | `rgb(207, 213, 223)` | Status *inactive/paused*, trek slider yang kosong, garis pemisah halus, latar ikon netral. |
-| **Ivory** *(Surface)* | `#F4F2EC` | `rgb(244, 242, 236)` | Warna utama tubuh Island (*Collapsed Pill* & *Expanded Container*), tombol sekunder, dan *thumb* slider. |
-| **Ivory Highlight** | `#FAF9F5` | `rgb(250, 249, 245)` | Tepi atas-kiri (*inner/outer bevel*) untuk efek timbul (*extruded*). |
-| **Ivory Recessed** | `#EAE7DF` | `rgb(234, 231, 223)` | Permukaan cekung (*inset*) seperti trek volume atau latar tombol saat ditekan (*pressed*). |
-| **Charcoal** | `#1F252D` | `rgb(31, 37, 45)` | Teks utama (Judul lagu), ikon kontrol utama (Prev, Next, Volume). |
-| **Charcoal Muted** | `#68707A` | `rgb(104, 112, 122)` | Teks sekunder (nama aplikasi sumber, persentase volume, label mikro). |
+**Ringkasan Produk:**
+Music Island adalah utilitas desktop Windows *ultra-light* bergaya *Deep Sapphire Glass* yang saat diam menyusut menjadi garis kaca tipis (*thin handle*) di tengah atas layar. Pengguna cukup mengklik garis tersebut untuk membuka panel kontrol media ringkas—menjeda/memutar lagu, *scrubbing* posisi lagu, berpindah trek (*Previous/Next*), dan mengatur **volume khusus aplikasi pemutar media** (Brave, Chrome, Spotify, VLC, dll.) tanpa mencuri fokus keyboard.
 
 ---
 
-## 3. Tipografi
+## 2. Problem Statement & Product Goals
 
-Menggunakan *geometric humanist sans-serif* yang bersih dan modern.
-* **Font Utama (Windows Native):** `Segoe UI Variable Display` / `Segoe UI Variable Text` (bawaan Windows 11, 0 MB tambahan).
-* **Font Alternatif (Bundled):** `Plus Jakarta Sans` atau `Inter` (paling mendekati karakter huruf `Aa` pada referensi).
+### Masalah yang Diselesaikan
+1. **Accidental Hover & Tab Clutter:** Dynamic Island konvensional sering terbuka saat kursor lewat atau memakan ruang di atas tab browser. Mode *thin glass handle* (`72×4px`) dengan *strict click-to-open* dan *auto-hide* 5 detik menjaga area atas layar tetap bersih.
+2. **Mencuri Fokus (Focus Stealing):** Mengklik kontrol media sering memindahkan fokus keyboard dari editor kode, browser, atau game.
+3. **Kontrol Volume & Progres yang Repot:** Melihat durasi/menggeser posisi lagu serta menurunkan volume aplikasi sumber saja (misal YouTube di Brave tanpa mengubah volume Discord/sistem) biasanya mengharuskan berpindah tab atau membuka *Volume Mixer*.
 
-| Token | Ukuran | Weight | Letter Spacing | Warna | Penggunaan |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `Text.Title` | `13px` | SemiBold (`600`) | `-0.01em` | Charcoal (`#1F252D`) | Judul lagu (1 baris, `TextTrimming="CharacterEllipsis"`). |
-| `Text.Caption` | `10px` | Medium (`500`) | `+0.10em` | Charcoal Muted (`#68707A`) | Nama sumber aplikasi (UPPERCASE, misal `BRAVE` / `SPOTIFY`). |
-| `Text.Numeric` | `11px` | Medium (`500`) | `0em` | Charcoal Muted (`#68707A`) | Angka volume opsional (misal `72%`, *tabular numerals*). |
-
----
-
-## 4. Elevasi, Cahaya & Bentuk (Geometry)
-
-Kunci kemiripan dengan **SOFT / SYSTEM** ada pada perlakuan *bevel* (tepi cahaya) dan *shadow* (bayangan):
-
-### A. Permukaan Timbul (*Extruded* — Island, Tombol Sekunder, Slider Thumb)
-* **Fill:** Gradasi vertikal sangat tipis dari `#F7F5F0` (atas) ke `#F1EFE8` (bawah).
-* **Bevel Rim (`1px` Border):** Gradasi diagonal $135^\circ$ dari `#FFFFFF` (opasitas 90%, kiri-atas) ke `#DDD8CE` (opasitas 60%, kanan-bawah).
-* **Drop Shadow:** Bayangan lembut ke arah bawah-kanan (`Direction: 300`, `ShadowDepth: 6`, `BlurRadius: 18`, warna `#8A8275` dengan opasitas `22%`).
-
-### B. Permukaan Cekung (*Recessed* — Track Volume Slider)
-* **Fill:** `#E6E3DA` (atau `#D8DCE3` untuk kontras lebih sejuk seperti *Mist*).
-* **Efek Inset:** Border atas tipis `#CFCBC0` (opasitas 60%) dan border bawah tipis `#FFFFFF` (opasitas 80%) untuk menciptakan ilusi alur cekung.
-
-### C. Permukaan Aksen (*Primary Cobalt* — Tombol Play/Pause)
-* **Fill:** Gradasi vertikal `#266BFF` (atas) → `#1459F5` (tengah) → `#0E4AD8` (bawah).
-* **Glow Shadow:** Bayangan berwarna Cobalt (`#1459F5`, opasitas `28%`, `BlurRadius: 12`, `ShadowDepth: 3`) agar tombol terasa "mengambang" dan lembut.
-
-### D. Border Radius
-* **Collapsed Pill:** `Full Pill` (setengah dari tinggi, misal tinggi `24px` → `CornerRadius="12"`).
-* **Expanded Island:** `20px` (membulat penuh dan lembut seperti *Notification Card* & *Bottom Navigation* pada referensi).
-* **Tombol Kontrol & Thumb Slider:** `Full Circle` (`CornerRadius="999"`).
-* **Track Volume Slider:** `Full Pill` (`CornerRadius="3"` untuk tinggi `6px`).
+### Tujuan Produk (Product Goals)
+* Menghadirkan kontrol media universal (Play/Pause, Prev, Next, Interactive Seek Bar) dan volume per-aplikasi dalam **1–2 klik** di bagian atas layar.
+* Menjaga interaksi **100% disengaja** (*strict click-to-open*), **tidak mencuri fokus**, dan otomatis menyusut kembali ke garis tipis saat *idle*.
+* Menjaga CPU tetap mendekati **0% saat collapsed** (semua timer & global hook berhenti saat menyusut).
 
 ---
 
-## 5. Blueprint Komponen Dynamic Island
+## 3. Scope & Non-Goals
 
-### State 1: Collapsed (Pill Tertutup di Tengah Atas)
-* **Ukuran:** `110px × 24px` (cukup ringkas agar tidak menutup tab browser, namun nyaman diklik).
-* **Tampilan:**
-  * Permukaan **Ivory Extruded** dengan *rim* putih tipis.
-  * **Kiri:** Titik indikator status (`7px × 7px`): **Cobalt** (`#1459F5`) saat *Playing*, **Mist** (`#CFD5DF`) saat *Paused*.
-  * **Tengah/Kanan:** Mikro-teks atau 3 batang *mini-waveform* statis/halus berwarna **Charcoal Muted**.
-* **Interaksi:**
-  * *Hover:* Tidak membuka island. Opsional: tepi *rim* sedikit lebih terang untuk memberi umpan balik bahwa pill bisa diklik.
-  * *Click:* Memicu animasi *expand*.
+### In-Scope (v2.0)
+* **Collapsed Thin Glass Handle** (`72×4px` dengan *hit area* tak terlihat `88×14px`) di tengah atas layar dengan *strict click-to-open*.
+* **Auto-Hide ke Thin Handle** setelah 5 detik tanpa interaksi, klik di luar panel, atau menekan `Esc`.
+* **Expanded Deep Sapphire Glass Island** (`360×114px`, 3 baris):
+  1. Baris 1: Judul lagu 1 baris (*ellipsis*) + badge sumber aplikasi (`BRAVE`/`SPOTIFY`, klik untuk ganti sesi).
+  2. Baris 2: **Interactive Progress / Seek Bar** dengan timestamp `mm:ss` berjalan & durasi total, mendukung klik dan *drag scrubbing*.
+  3. Baris 3: Tombol **Prev / Play-Pause / Next** + **Per-App Volume Slider** (*mute* & *mouse wheel scroll*).
+* *Click-through* penuh di area transparan dan *zero focus stealing*.
+* Dukungan media universal via Windows GSMTC + volume per-aplikasi via WASAPI (`IMMNotificationClient` untuk pergantian perangkat audio).
+* *Smart Multi-Session Priority*, *Fullscreen Auto-Hide*, dan *Minimal System Tray* (Show/Hide, Startup, Exit) + *Single Instance Mutex* + `crash.log`.
 
-### State 2: Expanded (Panel Kontrol Ultra-Light)
-* **Ukuran:** `340px × 96px` (padding dalam `14px 18px`).
-* **Layout (2 Baris Ringkas):**
-  1. **Baris Atas (Info + Kontrol Media):**
-     * **Kiri:**
-       * Label sumber (`10px`, UPPERCASE, Charcoal Muted — misal `BRAVE`)
-       * Judul lagu (`13px`, SemiBold, Charcoal, *ellipsis* otomatis)
-     * **Kanan (Grup Tombol Kontrol, jarak antar tombol `8px`):**
-       * **Prev:** Tombol bulat `30px × 30px`, permukaan *Ivory Extruded*, ikon `Prev` Charcoal (`12px`).
-       * **Play / Pause:** Tombol bulat `36px × 36px`, permukaan **Primary Cobalt** dengan *blue glow*, ikon putih bersih (`14px`).
-       * **Next:** Tombol bulat `30px × 30px`, permukaan *Ivory Extruded*, ikon `Next` Charcoal (`12px`).
-  2. **Baris Bawah (Per-App Volume Slider — meniru komponen *Tabs & Slider*):**
-     * **Kiri:** Ikon speaker kecil Charcoal Muted (`13px`) — klik untuk *Mute/Unmute* aplikasi sumber.
-     * **Tengah:** Slider kustom:
-       * Track tinggi `6px`, warna *Ivory Recessed* / *Mist* (`#E4E2DA`).
-       * Active Fill: **Cobalt** (`#1459F5`).
-       * Thumb: Lingkaran `16px × 16px` berwarna putih/Ivory (`#FAF9F5`) dengan *drop shadow* lembut.
-     * **Kanan:** Angka persentase volume (`11px`, Charcoal Muted, lebar tetap `30px` rata kanan, misal `72%`).
+### Out of Scope / Non-Goals
+* Tidak ada *album art* besar, lirik lagu, atau widget non-media (cuaca, kalender, notifikasi sistem).
+* Tidak ada kontrol volume per-tab browser (WASAPI bekerja pada level proses aplikasi).
+* Tidak ada mode *hover-to-open* atau integrasi API pihak ketiga (tanpa login/ekstensi browser).
 
 ---
 
-## 6. Animasi & Motion
-* **Prinsip:** Cepat, lembut, dan tidak memantul berlebihan (*calm & tactile*).
-* **Expand / Collapse:** Durasi `220ms` menggunakan `CubicEase` (`EasingMode.EaseOut`) pada `Width`, `Height`, dan `Opacity` konten dalam.
-* **Button Press:** Skala turun halus ke `0.94` selama `80ms` agar terasa seperti tombol fisik yang empuk.
+## 4. Functional Requirements & Acceptance Criteria
+
+### FR-01: Collapsed Thin Glass Handle (Mode Diam)
+* Saat tertutup, *island* menyusut menjadi garis kaca tipis `72px × 4px` (`CornerRadius="2"`, semi-transparan `#88CBE9FD` / `#AA3781FC`) di tengah atas monitor utama.
+* Dibungkus *hit target* transparan `88px × 14px` (`#01000000`) agar nyaman diklik tanpa mengganggu tab browser di kiri/kanan.
+* Selalu tampil di atas jendela normal (*Always-on-Top*), tersembunyi dari `Alt+Tab` dan Taskbar.
+
+### FR-02: Strict Click-to-Open & Idle Auto-Hide
+* Mengarahkan kursor (*hover*) di atas garis tipis hanya mencerahkan tampilannya secara halus dan **tidak** membuka *island*.
+* Klik kiri pada garis tipis membuka panel kaca penuh (`220ms`, `CubicEase`).
+* Jika tidak ada interaksi selama **5 detik**, atau saat pengguna mengklik di luar panel / menekan `Esc`, panel otomatis menyusut kembali ke garis tipis (timer di-reset saat kursor berinteraksi dan dijeda selama *slider* sedang di-*drag*).
+
+### FR-03: Expanded Deep Sapphire Glass Bar (3 Baris)
+* **Baris 1:** Judul lagu (1 baris `CharacterEllipsis`, `#FFFFFF`) di kiri + badge sumber aplikasi (`BRAVE`/`SPOTIFY`, `#B3CBE9FD`) di kanan.
+* **Baris 2:** *Interactive Progress / Seek Bar* dengan waktu berjalan (`mm:ss`) di kiri dan total durasi (`mm:ss`) di kanan.
+* **Baris 3:** Tombol **Prev**, **Play/Pause** (Sapphire Glass Glow), **Next** di kiri + ikon speaker (*Mute/Unmute*), *Per-App Volume Slider*, dan persentase volume di kanan.
+* Menggulir roda mouse (*mouse wheel*) di atas panel mengubah volume aplikasi sumber ±5% per *notch*.
+
+### FR-04: Interactive Progress / Seek Bar & Efisiensi Timer
+* Membaca `TimelineProperties` (`StartTime`, `EndTime`, `Position`, `LastUpdatedTime`) dari sesi GSMTC aktif dan menghitung posisi berjalan secara dinamis: `Position + (DateTimeOffset.Now - LastUpdatedTime)` saat *Playing*.
+* Klik langsung atau *drag* pada slider mengirim `TryChangePlaybackPositionAsync(targetTicks)` ke aplikasi sumber.
+* `DispatcherTimer` (interval `500ms`) **hanya aktif saat island terbuka dan media sedang Playing**; langsung dihentikan saat *collapsed* atau *paused* agar CPU *idle* tetap ~0%.
+
+### FR-05: Click-Through, Auto-Dismiss & Zero Focus Stealing
+* `WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, dan `WM_MOUSEACTIVATE` → `MA_NOACTIVATE` memastikan klik tombol maupun *scrubbing* slider tidak pernah memindahkan fokus keyboard dari aplikasi aktif.
+* Global hook (`WH_MOUSE_LL` & `WH_KEYBOARD_LL`) hanya dipasang saat *expanded* dan langsung dilepas saat *collapsed*.
+
+### FR-06: Universal Media Control (GSMTC) & Smart Multi-Session
+* Memprioritaskan sesi `Playing` paling baru aktif, lalu sesi `Paused` paling baru aktif.
+* Klik badge sumber di Baris 1 memutar (*cycle*) antar sesi media aktif.
+
+### FR-07: Per-App Volume Control (WASAPI)
+* Mencocokkan `SourceAppUserModelId` GSMTC ke proses WASAPI dan menerapkan perubahan volume/mute ke **semua** sesi audio proses tersebut (penting untuk Brave/Chrome/Edge).
+* Menangani pergantian perangkat output audio via `IMMNotificationClient` tanpa crash.
+
+### FR-08: Fullscreen Auto-Hide
+* Menggunakan `SetWinEventHook` + `SHQueryUserNotificationState` (`QUNS_RUNNING_D3D_FULL_SCREEN` / `QUNS_PRESENTATION_MODE`) + perbandingan `GetWindowRect` vs `rcMonitor` sambil menolak jendela ber-`WS_CAPTION`/`WS_THICKFRAME` (mencegah *false positive* pada jendela maximized dengan taskbar *auto-hide*) serta mengabaikan `Progman`, `WorkerW`, `Shell_TrayWnd`, dan seluruh jendela milik proses `MusicIsland`.
+
+### FR-09: System Tray, Single Instance & Crash Logging
+* Hanya 1 *instance* berjalan (global `Mutex`).
+* Ikon tray bertema *Deep Sapphire Glass* dengan menu klik kanan: **Show / Hide Island**, **Run at Windows Startup** (`HKCU\...\Run`), dan **Exit**.
+* Global exception logger menulis error tak tertangani ke `crash.log` di sebelah executable.
 
 ---
 
-## 7. Catatan Implementasi Khusus WPF (.NET 8)
-Agar tampilan WPF benar-benar identik dengan **SOFT / SYSTEM** tanpa membebani GPU/RAM:
-1. **Window Margin untuk Shadow:** Karena `AllowsTransparency="True"` memotong bayangan yang keluar dari batas `Window`, beri `Margin="24"` di sekeliling `<Border>` utama Island agar `DropShadowEffect` tidak terpotong (*clipped*). Area margin transparan tersebut otomatis *click-through*.
-2. **Simulasi Dual-Shadow (Highlight + Shadow):** Gunakan `<Border>` dengan `BorderThickness="1"` dan `BorderBrush` berupa `LinearGradientBrush` (`StartPoint="0,0"` ke `EndPoint="1,1"`) dari `#E6FFFFFF` ke `#66D1CCC0`, dipadukan dengan `DropShadowEffect` di luar. Ini jauh lebih ringan daripada menumpuk banyak layer efek.
-3. **Kontras di Atas Wallpaper Gelap/Terang:** Karena Island berwarna Ivory terang, *drop shadow* hangat (`#8A8275`) akan membuatnya tetap menonjol elegan baik di atas jendela browser putih (Chrome/Brave Light Mode) maupun di atas aplikasi gelap (Dark Mode / VS Code).
+## 5. Non-Functional Requirements (NFR)
+
+| Kategori | Target |
+| :--- | :--- |
+| **CPU (Idle / Collapsed)** | `~0%` (semua timer & global hook berhenti saat collapsed). |
+| **Latensi Interaksi** | Respon klik buka/tutup, *Play/Pause*, dan *Seek* `< 50 ms`. |
+| **DPI Scaling** | *Per-Monitor DPI Aware v2* (`100%`–`200%`). |

@@ -1,0 +1,425 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ==================================================================
+         DEEP SAPPHIRE GLASS — Monochrome Dark Translucent Glass Theme
+         ================================================================== -->
+
+    <!-- Core Sapphire Glass Palette -->
+    <Color x:Key="MidnightNavyColor">#03195B</Color>
+    <Color x:Key="RoyalCobaltColor">#0B2CB1</Color>
+    <Color x:Key="VibrantSapphireColor">#1951FC</Color>
+    <Color x:Key="ElectricAzureColor">#3781FC</Color>
+    <Color x:Key="IceBlueColor">#CBE9FD</Color>
+
+    <!-- Solid Brushes -->
+    <SolidColorBrush x:Key="WhiteTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SoftIceTextBrush" Color="#B3CBE9FD" />
+    <SolidColorBrush x:Key="IceBlueBrush" Color="#CBE9FD" />
+    <SolidColorBrush x:Key="VibrantSapphireBrush" Color="#1951FC" />
+    <SolidColorBrush x:Key="ElectricAzureBrush" Color="#3781FC" />
+
+    <!-- Thin Handle Brushes -->
+    <SolidColorBrush x:Key="HandlePausedBrush" Color="#88CBE9FD" />
+    <SolidColorBrush x:Key="HandlePlayingBrush" Color="#AA3781FC" />
+    <SolidColorBrush x:Key="HandleHoverBrush" Color="#DDCBE9FD" />
+
+    <!-- Glass Panel Surface & Specular Lighting -->
+    <LinearGradientBrush x:Key="GlassPanelBackground" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#D903195B" Offset="0" />
+        <GradientStop Color="#CC0B2CB1" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="GlassSpecularRim" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#99CBE9FD" Offset="0" />
+        <GradientStop Color="#443781FC" Offset="0.5" />
+        <GradientStop Color="#221951FC" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="GlassTopSheen" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#28CBE9FD" Offset="0" />
+        <GradientStop Color="#00CBE9FD" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Primary Play/Pause Glass Button Gradients -->
+    <LinearGradientBrush x:Key="PrimaryGlassFill" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#3781FC" Offset="0" />
+        <GradientStop Color="#1951FC" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PrimaryGlassHoverFill" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#5496FF" Offset="0" />
+        <GradientStop Color="#2860FF" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PrimaryGlassPressedFill" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#1951FC" Offset="0" />
+        <GradientStop Color="#0B2CB1" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PrimaryGlassRim" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#80CBE9FD" Offset="0" />
+        <GradientStop Color="#221951FC" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Secondary & Source Badge Translucent Surfaces -->
+    <SolidColorBrush x:Key="SecondaryGlassFill" Color="#1F3781FC" />
+    <SolidColorBrush x:Key="SecondaryGlassHoverFill" Color="#403781FC" />
+    <SolidColorBrush x:Key="SecondaryGlassPressedFill" Color="#591951FC" />
+    <SolidColorBrush x:Key="SecondaryGlassRim" Color="#38CBE9FD" />
+
+    <SolidColorBrush x:Key="SourceBadgeFill" Color="#243781FC" />
+    <SolidColorBrush x:Key="SourceBadgeHoverFill" Color="#443781FC" />
+    <SolidColorBrush x:Key="SourceBadgeRim" Color="#4DCBE9FD" />
+
+    <!-- Slider Tracks & Active Gradient Fill -->
+    <SolidColorBrush x:Key="GlassSliderTrackFill" Color="#3303195B" />
+    <SolidColorBrush x:Key="GlassSliderTrackRim" Color="#26CBE9FD" />
+
+    <LinearGradientBrush x:Key="GlassSliderActiveFill" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#1951FC" Offset="0" />
+        <GradientStop Color="#3781FC" Offset="0.65" />
+        <GradientStop Color="#CBE9FD" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Glow & Elevation Shadows -->
+    <DropShadowEffect x:Key="GlassIslandShadow"
+                      Direction="270"
+                      ShadowDepth="8"
+                      BlurRadius="22"
+                      Color="#020B2B"
+                      Opacity="0.52" />
+
+    <DropShadowEffect x:Key="HandleGlowShadow"
+                      Direction="270"
+                      ShadowDepth="0"
+                      BlurRadius="8"
+                      Color="#3781FC"
+                      Opacity="0.55" />
+
+    <DropShadowEffect x:Key="PrimaryButtonGlow"
+                      Direction="270"
+                      ShadowDepth="2"
+                      BlurRadius="14"
+                      Color="#1951FC"
+                      Opacity="0.55" />
+
+    <DropShadowEffect x:Key="SliderThumbGlow"
+                      Direction="270"
+                      ShadowDepth="0"
+                      BlurRadius="8"
+                      Color="#CBE9FD"
+                      Opacity="0.72" />
+
+    <!-- Typography -->
+    <FontFamily x:Key="GlassFontFamily">Segoe UI Variable Text, Segoe UI Variable Display, Segoe UI</FontFamily>
+
+    <Style x:Key="TextTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource GlassFontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource WhiteTextBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+
+    <Style x:Key="TextCaptionStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource GlassFontFamily}" />
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource SoftIceTextBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <Style x:Key="TextNumericStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource GlassFontFamily}" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{StaticResource SoftIceTextBrush}" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+    </Style>
+
+    <!-- Source Badge Pill Button (Click to cycle media sessions) -->
+    <Style x:Key="SourceBadgeButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource SourceBadgeFill}" />
+        <Setter Property="BorderBrush" Value="{StaticResource SourceBadgeRim}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="7,2" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="BadgeBorder"
+                            CornerRadius="999"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BadgeBorder" Property="Background" Value="{StaticResource SourceBadgeHoverFill}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Secondary Circular Glass Button (Prev / Next: 28x28) -->
+    <Style x:Key="SecondaryGlassButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="{StaticResource WhiteTextBrush}" />
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <ScaleTransform ScaleX="1" ScaleY="1" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="BtnBorder"
+                            CornerRadius="999"
+                            BorderThickness="1"
+                            BorderBrush="{StaticResource SecondaryGlassRim}"
+                            Background="{StaticResource SecondaryGlassFill}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource SecondaryGlassHoverFill}" />
+                            <Setter TargetName="BtnBorder" Property="BorderBrush" Value="#66CBE9FD" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource SecondaryGlassPressedFill}" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         To="0.93" Duration="0:0:0.08" />
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         To="0.93" Duration="0:0:0.08" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         To="1.0" Duration="0:0:0.10" />
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         To="1.0" Duration="0:0:0.10" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.38" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Primary Glass Pill Button (Play / Pause: 34x34 Sapphire Glow) -->
+    <Style x:Key="PrimaryGlassButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="{StaticResource WhiteTextBrush}" />
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <ScaleTransform ScaleX="1" ScaleY="1" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="BtnBorder"
+                            CornerRadius="999"
+                            BorderThickness="1"
+                            BorderBrush="{StaticResource PrimaryGlassRim}"
+                            Background="{StaticResource PrimaryGlassFill}"
+                            Effect="{StaticResource PrimaryButtonGlow}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource PrimaryGlassHoverFill}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource PrimaryGlassPressedFill}" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         To="0.93" Duration="0:0:0.08" />
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         To="0.93" Duration="0:0:0.08" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         To="1.0" Duration="0:0:0.10" />
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         To="1.0" Duration="0:0:0.10" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource SecondaryGlassFill}" />
+                            <Setter TargetName="BtnBorder" Property="Effect" Value="{x:Null}" />
+                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Mute Icon Ghost Button -->
+    <Style x:Key="MuteIconButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="{StaticResource SoftIceTextBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent" CornerRadius="6">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource WhiteTextBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.35" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Custom Deep Sapphire Glass Sliders (Seek Bar & Volume Bar) -->
+    <Style x:Key="GlassSliderTransparentTrackButton" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent" Height="16" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GlassSliderActiveFillButton" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Grid Height="16" Background="Transparent">
+                        <Border Height="4"
+                                VerticalAlignment="Center"
+                                CornerRadius="2,0,0,2"
+                                Background="{StaticResource GlassSliderActiveFill}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GlassSliderThumbStyle" TargetType="Thumb">
+        <Setter Property="Width" Value="11" />
+        <Setter Property="Height" Value="11" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border x:Name="ThumbCircle"
+                            Width="11"
+                            Height="11"
+                            CornerRadius="999"
+                            Background="{StaticResource IceBlueBrush}"
+                            BorderThickness="1"
+                            BorderBrush="#CCFFFFFF"
+                            Effect="{StaticResource SliderThumbGlow}" />
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ThumbCircle" Property="Background" Value="#FFFFFF" />
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="ThumbCircle" Property="Background" Value="#FFFFFF" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GlassSliderStyle" TargetType="Slider">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsMoveToPointEnabled" Value="True" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid VerticalAlignment="Center" Height="16" Background="Transparent" Cursor="Hand">
+                        <!-- Dark Translucent Track (#3303195B) -->
+                        <Border Height="4"
+                                VerticalAlignment="Center"
+                                CornerRadius="2"
+                                Background="{StaticResource GlassSliderTrackFill}"
+                                BorderThickness="0,0,0,0.5"
+                                BorderBrush="{StaticResource GlassSliderTrackRim}" />
+
+                        <Track x:Name="PART_Track" VerticalAlignment="Center">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Style="{StaticResource GlassSliderActiveFillButton}"
+                                              Command="Slider.DecreaseLarge" />
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Style="{StaticResource GlassSliderTransparentTrackButton}"
+                                              Command="Slider.IncreaseLarge" />
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource GlassSliderThumbStyle}" />
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.38" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

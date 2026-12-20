@@ -86,6 +86,45 @@ internal sealed class MediaController : IDisposable
         }
     }
 
+    public async Task SeekAsync(TimeSpan offsetFromStart)
+    {
+        var session = GetActiveSessionSnapshot();
+        var current = CurrentState;
+        if (session is null || !current.HasTimeline)
+            return;
+
+        TimeSpan clamped = offsetFromStart;
+        if (clamped < TimeSpan.Zero)
+            clamped = TimeSpan.Zero;
+        else if (clamped > current.Duration)
+            clamped = current.Duration;
+
+        TimeSpan absolutePosition = current.StartTime + clamped;
+
+        try
+        {
+            bool changed = await session.TryChangePlaybackPositionAsync(absolutePosition.Ticks);
+            if (changed)
+            {
+                // Optimistically update timeline so the seek bar doesn't snap back before GSMTC confirms
+                PublishState(current with
+                {
+                    Position = absolutePosition,
+                    LastUpdatedTime = DateTimeOffset.Now
+                });
+            }
+        }
+        catch
+        {
+            // Session may not support seeking or may have closed
+        }
+    }
+
+    public void RefreshTimelineNow()
+    {
+        _ = RefreshStateAsync();
+    }
+
     public void CycleSession()
     {
         lock (_sync)
@@ -153,6 +192,18 @@ internal sealed class MediaController : IDisposable
         _ = RefreshStateAsync();
     }
 
+    private void OnSessionTimelinePropertiesChanged(GlobalSystemMediaTransportControlsSession sender, TimelinePropertiesChangedEventArgs args)
+    {
+        // Only refresh if this is the active session so background sessions don't wake the UI unnecessarily
+        lock (_sync)
+        {
+            if (_activeSession != sender)
+                return;
+        }
+
+        _ = RefreshStateAsync();
+    }
+
     private void OnSessionPlaybackInfoChanged(GlobalSystemMediaTransportControlsSession sender, PlaybackInfoChangedEventArgs args)
     {
         try
@@ -207,6 +258,7 @@ internal sealed class MediaController : IDisposable
             {
                 removed.MediaPropertiesChanged -= OnSessionMediaPropertiesChanged;
                 removed.PlaybackInfoChanged -= OnSessionPlaybackInfoChanged;
+                removed.TimelinePropertiesChanged -= OnSessionTimelinePropertiesChanged;
                 _trackedSessions.Remove(removed);
             }
 
@@ -222,6 +274,7 @@ internal sealed class MediaController : IDisposable
 
                     session.MediaPropertiesChanged += OnSessionMediaPropertiesChanged;
                     session.PlaybackInfoChanged += OnSessionPlaybackInfoChanged;
+                    session.TimelinePropertiesChanged += OnSessionTimelinePropertiesChanged;
                 }
             }
 
@@ -277,6 +330,30 @@ internal sealed class MediaController : IDisposable
             bool canNext = playbackInfo?.Controls?.IsNextEnabled ?? true;
             bool canPrevious = playbackInfo?.Controls?.IsPreviousEnabled ?? true;
 
+            TimeSpan startTime = TimeSpan.Zero;
+            TimeSpan endTime = TimeSpan.Zero;
+            TimeSpan position = TimeSpan.Zero;
+            DateTimeOffset lastUpdated = DateTimeOffset.MinValue;
+
+            try
+            {
+                var timeline = chosen.GetTimelineProperties();
+                if (timeline is not null)
+                {
+                    startTime = timeline.StartTime;
+                    endTime = timeline.EndTime;
+                    position = timeline.Position;
+                    // Guard against default WinRT FILETIME (year 1601) when a player omits LastUpdatedTime
+                    lastUpdated = timeline.LastUpdatedTime.Year > 1900
+                        ? timeline.LastUpdatedTime
+                        : DateTimeOffset.Now;
+                }
+            }
+            catch
+            {
+                // Some sessions do not expose timeline properties
+            }
+
             string title = string.Empty;
             try
             {
@@ -308,7 +385,11 @@ internal sealed class MediaController : IDisposable
                 IsPlaying: isPlaying,
                 CanNext: canNext,
                 CanPrevious: canPrevious,
-                SessionCount: sessionCount);
+                SessionCount: sessionCount,
+                StartTime: startTime,
+                EndTime: endTime,
+                Position: position,
+                LastUpdatedTime: lastUpdated);
 
             PublishState(state);
         }
@@ -393,6 +474,7 @@ internal sealed class MediaController : IDisposable
             {
                 session.MediaPropertiesChanged -= OnSessionMediaPropertiesChanged;
                 session.PlaybackInfoChanged -= OnSessionPlaybackInfoChanged;
+                session.TimelinePropertiesChanged -= OnSessionTimelinePropertiesChanged;
             }
             _trackedSessions.Clear();
 

@@ -1,9 +1,10 @@
 using System.Windows;
-using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using MusicIsland.Core.Audio;
 using MusicIsland.Core.Media;
@@ -13,24 +14,36 @@ namespace MusicIsland.UI;
 
 public partial class IslandWindow : Window
 {
-    private const double CollapsedWidth = 110;
-    private const double CollapsedHeight = 24;
-    private const double ExpandedWidth = 340;
-    private const double ExpandedHeight = 96;
+    private const double CollapsedHandleWidth = 72;
+    private const double CollapsedHandleHeight = 4;
+    private const double ExpandedWidth = 360;
+    private const double ExpandedHeight = 114;
     private const double TopGapPx = 4;
     private const double ShadowMargin = 24;
-    private static readonly TimeSpan MorphDuration = TimeSpan.FromMilliseconds(220);
+
+    private static readonly TimeSpan ExpandDuration = TimeSpan.FromMilliseconds(220);
+    private static readonly TimeSpan CollapseDuration = TimeSpan.FromMilliseconds(190);
+    private static readonly TimeSpan IdleAutoCollapseTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ProgressTickInterval = TimeSpan.FromMilliseconds(500);
 
     private readonly MediaController _mediaController;
     private readonly AppVolumeController _volumeController;
+    private readonly DispatcherTimer _progressTimer;
+    private readonly DispatcherTimer _idleCollapseTimer;
 
     private GlobalDismissHook? _dismissHook;
     private FullscreenMonitor? _fullscreenMonitor;
     private HwndSource? _hwndSource;
 
     private MediaSessionState _currentMedia = MediaSessionState.Empty;
+    private int _morphGeneration;
     private bool _isExpanded;
-    private bool _isSuppressingSliderEvent;
+    private bool _isHandleHovered;
+    private bool _isSuppressingVolumeEvent;
+    private bool _isSuppressingSeekEvent;
+    private bool _isDraggingSeek;
+    private bool _isDraggingVolume;
+    private bool _pendingClickSeek;
     private bool _isManuallyHidden;
     private bool _isFullscreenHidden;
     private bool _isVolumeAvailable;
@@ -43,6 +56,19 @@ public partial class IslandWindow : Window
 
         _mediaController = mediaController;
         _volumeController = volumeController;
+
+        // Strictly expanded-only timers: both remain stopped while collapsed to keep idle CPU ~0%.
+        _progressTimer = new DispatcherTimer(DispatcherPriority.Normal, Dispatcher)
+        {
+            Interval = ProgressTickInterval
+        };
+        _progressTimer.Tick += OnProgressTimerTick;
+
+        _idleCollapseTimer = new DispatcherTimer(DispatcherPriority.Normal, Dispatcher)
+        {
+            Interval = IdleAutoCollapseTimeout
+        };
+        _idleCollapseTimer.Tick += OnIdleCollapseTimerTick;
 
         _mediaController.StateChanged += OnMediaStateChanged;
         _volumeController.AudioEndpointChanged += OnAudioEndpointChanged;
@@ -92,7 +118,6 @@ public partial class IslandWindow : Window
     {
         double screenWidth = SystemParameters.PrimaryScreenWidth;
         Left = Math.Round((screenWidth - Width) / 2.0);
-        // Offset by ShadowMargin so the visible pill sits TopGapPx below the top screen edge
         Top = TopGapPx - ShadowMargin;
     }
 
@@ -122,16 +147,9 @@ public partial class IslandWindow : Window
     private void UpdateWindowVisibility()
     {
         bool shouldShow = !_isManuallyHidden && !_isFullscreenHidden;
-        if (shouldShow)
-        {
-            if (Visibility != Visibility.Visible)
-                Visibility = Visibility.Visible;
-        }
-        else
-        {
-            if (Visibility != Visibility.Hidden)
-                Visibility = Visibility.Hidden;
-        }
+        Visibility target = shouldShow ? Visibility.Visible : Visibility.Hidden;
+        if (Visibility != target)
+            Visibility = target;
     }
 
     private void OnDisplaySettingsChanged(object? sender, EventArgs e)
@@ -157,12 +175,11 @@ public partial class IslandWindow : Window
     {
         _currentMedia = state;
 
-        var dotBrush = state.IsPlaying
-            ? (Brush)FindResource("CobaltBrush")
-            : (Brush)FindResource("MistBrush");
+        UpdateThinHandleVisuals();
 
-        StatusDot.Fill = dotBrush;
-        ExpandedStatusDot.Fill = dotBrush;
+        ExpandedStatusDot.Fill = state.IsPlaying
+            ? (Brush)FindResource("ElectricAzureBrush")
+            : (Brush)FindResource("SoftIceTextBrush");
 
         SourceLabel.Text = state.DisplaySourceName;
         TitleText.Text = state.Title;
@@ -173,17 +190,281 @@ public partial class IslandWindow : Window
         PlayPauseButton.IsEnabled = state.HasSession;
         PrevButton.IsEnabled = state.HasSession && state.CanPrevious;
         NextButton.IsEnabled = state.HasSession && state.CanNext;
+
         SourceButton.Cursor = state.SessionCount > 1 ? Cursors.Hand : Cursors.Arrow;
         SourceButton.ToolTip = state.SessionCount > 1
             ? $"Click to switch source ({state.SessionCount} active)"
             : state.DisplaySourceName;
 
         if (_isExpanded)
+        {
+            UpdateTimelineUi();
+            SyncProgressTimerState();
             RefreshAppVolumeUi();
+        }
+    }
+
+    private void UpdateThinHandleVisuals()
+    {
+        if (_isHandleHovered)
+        {
+            ThinHandleBar.Background = (Brush)FindResource("HandleHoverBrush");
+            ThinHandleBar.Opacity = 1.0;
+            return;
+        }
+
+        ThinHandleBar.Background = _currentMedia.IsPlaying
+            ? (Brush)FindResource("HandlePlayingBrush")
+            : (Brush)FindResource("HandlePausedBrush");
+        ThinHandleBar.Opacity = 0.92;
+    }
+
+    // Strict click-to-open: hovering the thin handle only brightens it subtly; never expands.
+    private void OnHandleMouseEnter(object sender, MouseEventArgs e)
+    {
+        _isHandleHovered = true;
+        UpdateThinHandleVisuals();
+    }
+
+    private void OnHandleMouseLeave(object sender, MouseEventArgs e)
+    {
+        _isHandleHovered = false;
+        UpdateThinHandleVisuals();
+    }
+
+    private void OnHandleMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_isExpanded)
+        {
+            Expand();
+            e.Handled = true;
+        }
+    }
+
+    private void OnIslandUserInteraction(object sender, MouseEventArgs e)
+    {
+        if (_isExpanded)
+            ResetIdleCollapseTimer();
+    }
+
+    private void Expand()
+    {
+        if (_isExpanded)
+            return;
+
+        _isExpanded = true;
+        _isHandleHovered = false;
+        int gen = ++_morphGeneration;
+
+        // Refresh timeline & WASAPI sessions lazily on expand
+        _mediaController.RefreshTimelineNow();
+        _volumeController.ReinitializeEndpoint();
+        UpdateTimelineUi();
+        RefreshAppVolumeUi();
+
+        HandleHitTarget.Visibility = Visibility.Collapsed;
+        IslandContainer.Visibility = Visibility.Visible;
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        IslandContainer.BeginAnimation(WidthProperty, new DoubleAnimation(CollapsedHandleWidth, ExpandedWidth, ExpandDuration) { EasingFunction = ease });
+        IslandContainer.BeginAnimation(HeightProperty, new DoubleAnimation(CollapsedHandleHeight, ExpandedHeight, ExpandDuration) { EasingFunction = ease });
+        IslandContainer.BeginAnimation(OpacityProperty, new DoubleAnimation(0.25, 1.0, ExpandDuration) { EasingFunction = ease });
+        ExpandedPanel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, ExpandDuration) { EasingFunction = ease });
+
+        _dismissHook?.Install();
+        SyncProgressTimerState();
+        ResetIdleCollapseTimer();
+
+        _ = gen; // generation guards any pending collapse completion callback
+    }
+
+    public void Collapse()
+    {
+        if (!_isExpanded)
+            return;
+
+        _isExpanded = false;
+        _isDraggingSeek = false;
+        _isDraggingVolume = false;
+        _pendingClickSeek = false;
+        int gen = ++_morphGeneration;
+
+        // Stop all hooks & timers immediately so idle CPU returns to ~0%
+        _dismissHook?.Uninstall();
+        _progressTimer.Stop();
+        _idleCollapseTimer.Stop();
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        ExpandedPanel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(90)) { EasingFunction = ease });
+
+        var widthAnim = new DoubleAnimation(CollapsedHandleWidth, CollapseDuration) { EasingFunction = ease };
+        var heightAnim = new DoubleAnimation(CollapsedHandleHeight, CollapseDuration) { EasingFunction = ease };
+        var opacityAnim = new DoubleAnimation(0, CollapseDuration) { EasingFunction = ease };
+        opacityAnim.Completed += (_, _) =>
+        {
+            if (gen == _morphGeneration && !_isExpanded)
+            {
+                IslandContainer.Visibility = Visibility.Collapsed;
+                UpdateThinHandleVisuals();
+                HandleHitTarget.Visibility = Visibility.Visible;
+            }
+        };
+
+        IslandContainer.BeginAnimation(WidthProperty, widthAnim);
+        IslandContainer.BeginAnimation(HeightProperty, heightAnim);
+        IslandContainer.BeginAnimation(OpacityProperty, opacityAnim);
+    }
+
+    private void RequestCollapseFromHook()
+    {
+        Dispatcher.BeginInvoke(Collapse);
+    }
+
+    private void ResetIdleCollapseTimer()
+    {
+        if (!_isExpanded)
+            return;
+
+        _idleCollapseTimer.Stop();
+        if (!_isDraggingSeek && !_isDraggingVolume)
+            _idleCollapseTimer.Start();
+    }
+
+    private void OnIdleCollapseTimerTick(object? sender, EventArgs e)
+    {
+        if (!_isExpanded || _isDraggingSeek || _isDraggingVolume)
+            return;
+
+        Collapse();
+    }
+
+    private void SyncProgressTimerState()
+    {
+        bool shouldTick = _isExpanded && _currentMedia.IsPlaying && _currentMedia.HasTimeline && !_isDraggingSeek;
+        if (shouldTick)
+        {
+            if (!_progressTimer.IsEnabled)
+                _progressTimer.Start();
+        }
+        else
+        {
+            if (_progressTimer.IsEnabled)
+                _progressTimer.Stop();
+        }
+    }
+
+    private void OnProgressTimerTick(object? sender, EventArgs e)
+    {
+        if (!_isExpanded || _isDraggingSeek)
+        {
+            _progressTimer.Stop();
+            return;
+        }
+
+        UpdateTimelineUi();
+    }
+
+    private void UpdateTimelineUi()
+    {
+        if (_isDraggingSeek)
+            return;
+
+        if (!_currentMedia.HasSession || !_currentMedia.HasTimeline)
+        {
+            SeekSlider.IsEnabled = false;
+            SetSeekSliderSilently(0, 1);
+            ElapsedTimeText.Text = "--:--";
+            TotalTimeText.Text = "--:--";
+            return;
+        }
+
+        TimeSpan duration = _currentMedia.Duration;
+        TimeSpan current = _currentMedia.GetCurrentPosition(DateTimeOffset.Now);
+
+        SeekSlider.IsEnabled = true;
+        SetSeekSliderSilently(current.TotalSeconds, Math.Max(1.0, duration.TotalSeconds));
+        ElapsedTimeText.Text = FormatTime(current);
+        TotalTimeText.Text = FormatTime(duration);
+    }
+
+    private void SetSeekSliderSilently(double value, double maximum)
+    {
+        _isSuppressingSeekEvent = true;
+        try
+        {
+            SeekSlider.Maximum = maximum;
+            SeekSlider.Value = Math.Clamp(value, 0, maximum);
+        }
+        finally
+        {
+            _isSuppressingSeekEvent = false;
+        }
+    }
+
+    private static string FormatTime(TimeSpan ts)
+    {
+        if (ts < TimeSpan.Zero)
+            ts = TimeSpan.Zero;
+
+        return ts.TotalHours >= 1
+            ? ts.ToString(@"h\:mm\:ss")
+            : ts.ToString(@"mm\:ss");
+    }
+
+    private void OnSeekSliderPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (!SeekSlider.IsEnabled)
+            return;
+
+        _pendingClickSeek = true;
+        _idleCollapseTimer.Stop();
+    }
+
+    private async void OnSeekSliderPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_pendingClickSeek && !_isDraggingSeek)
+        {
+            _pendingClickSeek = false;
+            double seconds = SeekSlider.Value;
+            await _mediaController.SeekAsync(TimeSpan.FromSeconds(seconds));
+            SyncProgressTimerState();
+            ResetIdleCollapseTimer();
+        }
+    }
+
+    private void OnSeekThumbDragStarted(object sender, DragStartedEventArgs e)
+    {
+        _isDraggingSeek = true;
+        _pendingClickSeek = false;
+        _progressTimer.Stop();
+        _idleCollapseTimer.Stop();
+    }
+
+    private async void OnSeekThumbDragCompleted(object sender, DragCompletedEventArgs e)
+    {
+        _isDraggingSeek = false;
+        double seconds = SeekSlider.Value;
+        await _mediaController.SeekAsync(TimeSpan.FromSeconds(seconds));
+        SyncProgressTimerState();
+        ResetIdleCollapseTimer();
+    }
+
+    private void OnSeekSliderValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_isSuppressingSeekEvent)
+            return;
+
+        // Live preview of timestamp while dragging or clicking along the seek track
+        ElapsedTimeText.Text = FormatTime(TimeSpan.FromSeconds(e.NewValue));
     }
 
     private void RefreshAppVolumeUi()
     {
+        if (_isDraggingVolume)
+            return;
+
         if (!_currentMedia.HasSession || string.IsNullOrWhiteSpace(_currentMedia.ProcessNameHint))
         {
             SetVolumeControlsUnavailable();
@@ -202,7 +483,7 @@ public partial class IslandWindow : Window
         MuteButton.IsEnabled = true;
 
         int percent = (int)Math.Round(volState.Volume * 100f);
-        UpdateSliderSilently(percent);
+        UpdateVolumeSliderSilently(percent);
         UpdateMuteVisuals(volState.IsMuted, percent);
     }
 
@@ -211,22 +492,22 @@ public partial class IslandWindow : Window
         _isVolumeAvailable = false;
         VolumeSlider.IsEnabled = false;
         MuteButton.IsEnabled = false;
-        UpdateSliderSilently(0);
+        UpdateVolumeSliderSilently(0);
         SpeakerOnIcon.Visibility = Visibility.Visible;
         SpeakerMutedIcon.Visibility = Visibility.Collapsed;
         VolumePercentText.Text = "--%";
     }
 
-    private void UpdateSliderSilently(double value)
+    private void UpdateVolumeSliderSilently(double value)
     {
-        _isSuppressingSliderEvent = true;
+        _isSuppressingVolumeEvent = true;
         try
         {
             VolumeSlider.Value = Math.Clamp(value, 0, 100);
         }
         finally
         {
-            _isSuppressingSliderEvent = false;
+            _isSuppressingVolumeEvent = false;
         }
     }
 
@@ -237,83 +518,16 @@ public partial class IslandWindow : Window
         VolumePercentText.Text = isMuted ? "0%" : $"{percent}%";
     }
 
-    // Strict click-to-open: hover ONLY gives subtle rim highlight, never expands
-    private void OnIslandMouseEnter(object sender, MouseEventArgs e)
+    private void OnVolumeThumbDragStarted(object sender, DragStartedEventArgs e)
     {
-        if (!_isExpanded)
-            IslandContainer.BorderBrush = (Brush)FindResource("IvoryBevelRimHover");
+        _isDraggingVolume = true;
+        _idleCollapseTimer.Stop();
     }
 
-    private void OnIslandMouseLeave(object sender, MouseEventArgs e)
+    private void OnVolumeThumbDragCompleted(object sender, DragCompletedEventArgs e)
     {
-        IslandContainer.BorderBrush = (Brush)FindResource("IvoryBevelRim");
-    }
-
-    private void OnIslandMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-    {
-        if (!_isExpanded)
-        {
-            Expand();
-            e.Handled = true;
-        }
-    }
-
-    private void Expand()
-    {
-        if (_isExpanded)
-            return;
-
-        _isExpanded = true;
-        IslandContainer.BorderBrush = (Brush)FindResource("IvoryBevelRim");
-        IslandContainer.CornerRadius = new CornerRadius(20);
-
-        // Refresh WASAPI sessions lazily on expand (handles sleep/wake or newly opened audio streams)
-        _volumeController.ReinitializeEndpoint();
-        RefreshAppVolumeUi();
-
-        CollapsedPanel.Visibility = Visibility.Collapsed;
-        CollapsedPanel.Opacity = 0;
-        ExpandedPanel.Visibility = Visibility.Visible;
-
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-
-        IslandContainer.BeginAnimation(WidthProperty, new DoubleAnimation(ExpandedWidth, MorphDuration) { EasingFunction = ease });
-        IslandContainer.BeginAnimation(HeightProperty, new DoubleAnimation(ExpandedHeight, MorphDuration) { EasingFunction = ease });
-        ExpandedPanel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, MorphDuration) { EasingFunction = ease });
-
-        _dismissHook?.Install();
-    }
-
-    public void Collapse()
-    {
-        if (!_isExpanded)
-            return;
-
-        _isExpanded = false;
-        _dismissHook?.Uninstall();
-
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-
-        var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(110)) { EasingFunction = ease };
-        fadeOut.Completed += (_, _) =>
-        {
-            if (!_isExpanded)
-            {
-                ExpandedPanel.Visibility = Visibility.Collapsed;
-                IslandContainer.CornerRadius = new CornerRadius(12);
-                CollapsedPanel.Visibility = Visibility.Visible;
-                CollapsedPanel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(110)) { EasingFunction = ease });
-            }
-        };
-        ExpandedPanel.BeginAnimation(OpacityProperty, fadeOut);
-
-        IslandContainer.BeginAnimation(WidthProperty, new DoubleAnimation(CollapsedWidth, MorphDuration) { EasingFunction = ease });
-        IslandContainer.BeginAnimation(HeightProperty, new DoubleAnimation(CollapsedHeight, MorphDuration) { EasingFunction = ease });
-    }
-
-    private void RequestCollapseFromHook()
-    {
-        Dispatcher.BeginInvoke(Collapse);
+        _isDraggingVolume = false;
+        ResetIdleCollapseTimer();
     }
 
     private NativeMethods.RECT GetIslandScreenBounds()
@@ -339,27 +553,32 @@ public partial class IslandWindow : Window
 
     private async void OnPlayPauseClick(object sender, RoutedEventArgs e)
     {
+        ResetIdleCollapseTimer();
         await _mediaController.TogglePlayPauseAsync();
     }
 
     private async void OnPrevClick(object sender, RoutedEventArgs e)
     {
+        ResetIdleCollapseTimer();
         await _mediaController.PreviousAsync();
     }
 
     private async void OnNextClick(object sender, RoutedEventArgs e)
     {
+        ResetIdleCollapseTimer();
         await _mediaController.NextAsync();
     }
 
     private void OnSourceClick(object sender, RoutedEventArgs e)
     {
+        ResetIdleCollapseTimer();
         if (_currentMedia.SessionCount > 1)
             _mediaController.CycleSession();
     }
 
     private void OnMuteClick(object sender, RoutedEventArgs e)
     {
+        ResetIdleCollapseTimer();
         if (!_currentMedia.HasSession || string.IsNullOrWhiteSpace(_currentMedia.ProcessNameHint))
             return;
 
@@ -373,9 +592,10 @@ public partial class IslandWindow : Window
 
     private void OnVolumeSliderValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (_isSuppressingSliderEvent || !_currentMedia.HasSession || string.IsNullOrWhiteSpace(_currentMedia.ProcessNameHint))
+        if (_isSuppressingVolumeEvent || !_currentMedia.HasSession || string.IsNullOrWhiteSpace(_currentMedia.ProcessNameHint))
             return;
 
+        ResetIdleCollapseTimer();
         int percent = (int)Math.Round(e.NewValue);
         float scalar = percent / 100f;
 
@@ -391,6 +611,7 @@ public partial class IslandWindow : Window
         if (!_isExpanded || !_isVolumeAvailable || !_currentMedia.HasSession)
             return;
 
+        ResetIdleCollapseTimer();
         double step = e.Delta > 0 ? 5.0 : -5.0;
         double next = Math.Clamp(VolumeSlider.Value + step, 0, 100);
         VolumeSlider.Value = next;
@@ -399,6 +620,9 @@ public partial class IslandWindow : Window
 
     private void OnWindowClosed(object? sender, EventArgs e)
     {
+        _progressTimer.Stop();
+        _idleCollapseTimer.Stop();
+
         _mediaController.StateChanged -= OnMediaStateChanged;
         _volumeController.AudioEndpointChanged -= OnAudioEndpointChanged;
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
