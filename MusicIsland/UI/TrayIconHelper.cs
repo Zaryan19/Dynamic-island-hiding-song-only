@@ -88,23 +88,19 @@ internal sealed class TrayIconHelper : IDisposable
     {
         var group = new DrawingGroup();
 
-        // Light Liquid Glass pill body with subtle slate hairline rim
+        // Flat Deep Blue pill body with crisp hairline rim
         var pillRect = new RectangleGeometry(new Rect(1, 5, 30, 22), 11, 11);
-        var glassFill = new LinearGradientBrush(
-            Color.FromRgb(0xFA, 0xFB, 0xFD),
-            Color.FromRgb(0xE6, 0xEA, 0xF0),
-            new Point(0, 0),
-            new Point(0, 1));
-        var rimPen = new Pen(new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)), 1.5);
-        group.Children.Add(new GeometryDrawing(glassFill, rimPen, pillRect));
+        var panelFill = new SolidColorBrush(Color.FromRgb(0x0D, 0x24, 0x59));
+        var rimPen = new Pen(new SolidColorBrush(Color.FromRgb(0x60, 0xA5, 0xFA)), 1.5);
+        group.Children.Add(new GeometryDrawing(panelFill, rimPen, pillRect));
 
-        // Soft periwinkle active dot on the left
-        var periwinkleDot = new EllipseGeometry(new Point(10.5, 16), 4.2, 4.2);
-        var periwinkleBrush = new SolidColorBrush(Color.FromRgb(0x73, 0x9C, 0xE0));
-        group.Children.Add(new GeometryDrawing(periwinkleBrush, null, periwinkleDot));
+        // Clean modern blue active dot on the left
+        var accentDot = new EllipseGeometry(new Point(10.5, 16), 4.2, 4.2);
+        var accentBrush = new SolidColorBrush(Color.FromRgb(0x2F, 0x6F, 0xED));
+        group.Children.Add(new GeometryDrawing(accentBrush, null, accentDot));
 
-        // Crisp dark charcoal mini-bars on the right
-        var barBrush = new SolidColorBrush(Color.FromRgb(0x1A, 0x1D, 0x24));
+        // Crisp white mini-bars on the right
+        var barBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
         group.Children.Add(new GeometryDrawing(barBrush, null, new RectangleGeometry(new Rect(18, 13.5, 2.2, 5), 1, 1)));
         group.Children.Add(new GeometryDrawing(barBrush, null, new RectangleGeometry(new Rect(21.5, 11.5, 2.2, 9), 1, 1)));
         group.Children.Add(new GeometryDrawing(barBrush, null, new RectangleGeometry(new Rect(25, 13, 2.2, 6), 1, 1)));
