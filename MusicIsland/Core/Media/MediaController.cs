@@ -1,3 +1,4 @@
+using MusicIsland.Core.Native;
 using Windows.Media.Control;
 
 namespace MusicIsland.Core.Media;
@@ -60,14 +61,19 @@ internal sealed class MediaController : IDisposable
         if (session is null)
             return;
 
+        bool skipped = false;
         try
         {
-            await session.TrySkipNextAsync();
+            // Always attempt skip regardless of Controls.IsNextEnabled (YouTube mixes/playlists often report false transiently)
+            skipped = await session.TrySkipNextAsync();
         }
         catch
         {
-            // Session may have just closed
+            // Fall through to media-key fallback
         }
+
+        if (!skipped)
+            NativeMethods.SendMediaKey(NativeMethods.VK_MEDIA_NEXT_TRACK);
     }
 
     public async Task PreviousAsync()
@@ -76,14 +82,19 @@ internal sealed class MediaController : IDisposable
         if (session is null)
             return;
 
+        bool skipped = false;
         try
         {
-            await session.TrySkipPreviousAsync();
+            // Always attempt skip regardless of Controls.IsPreviousEnabled
+            skipped = await session.TrySkipPreviousAsync();
         }
         catch
         {
-            // Session may have just closed
+            // Fall through to media-key fallback
         }
+
+        if (!skipped)
+            NativeMethods.SendMediaKey(NativeMethods.VK_MEDIA_PREV_TRACK);
     }
 
     public async Task SeekAsync(TimeSpan offsetFromStart)

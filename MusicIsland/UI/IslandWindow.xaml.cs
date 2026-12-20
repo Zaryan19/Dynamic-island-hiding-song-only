@@ -184,8 +184,9 @@ public partial class IslandWindow : Window
         PauseIcon.Visibility = state.IsPlaying ? Visibility.Visible : Visibility.Collapsed;
 
         PlayPauseButton.IsEnabled = state.HasSession;
-        PrevButton.IsEnabled = state.HasSession && state.CanPrevious;
-        NextButton.IsEnabled = state.HasSession && state.CanNext;
+        // Never disable Prev/Next based on GSMTC IsNextEnabled/IsPreviousEnabled (YouTube Mix/Playlists often report false)
+        PrevButton.IsEnabled = state.HasSession;
+        NextButton.IsEnabled = state.HasSession;
 
         SourceButton.Cursor = state.SessionCount > 1 ? Cursors.Hand : Cursors.Arrow;
         SourceButton.ToolTip = state.SessionCount > 1
