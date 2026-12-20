@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MusicIsland")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+00d63c7052ed85e4080be94931423e9dbc5b08a1")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+105ed4fe2c810404ada6d43a9b3d3d3fcd08e7da")]
 [assembly: System.Reflection.AssemblyProductAttribute("MusicIsland")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MusicIsland")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

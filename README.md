@@ -40,10 +40,16 @@ Click the thin line to open a compact blue music panel with the song title, app 
 
 ## How to Use It
 
-1. **Launch `MusicIsland.exe`** — a small thin bar appears at the top-center of your screen and an icon appears in the system tray.
-2. **Play a song or video anywhere** — YouTube in Brave/Chrome/Edge, Spotify, Apple Music, VLC, or other Windows media apps.
-3. **Click the thin line at the top** to pause/play, skip tracks, drag the progress bar, switch between open media apps (click the app badge), or change that app's volume (slider or mouse wheel).
-4. **Right-click the tray icon** (bottom-right taskbar) anytime to **Hide/Show Island**, toggle **Run at Windows Startup**, or **Exit**.
+1. **Get the app:** Download `MusicIsland.exe` from the **Releases** page *(or build it yourself using the developer instructions below)*.
+2. **Launch `MusicIsland.exe`:** A subtle thin line will appear at the top-center of your screen, and a small icon will appear in your **system tray** (bottom-right corner of the taskbar, near the clock).
+3. **Play media anywhere:** Start playing a song or video in Brave/Chrome/Edge (YouTube, Spotify Web), Spotify Desktop, Apple Music, VLC, or any Windows media player.
+4. **Open the controls:** Click the **thin line** at the top-center of your screen *(just hovering over it won't open it—it stays out of your way)*.
+   - **Playback:** Pause/play, skip forward, or go back.
+   - **Seek:** Click or drag the progress bar to jump to any timestamp.
+   - **Volume (per app):** Drag the volume slider or scroll your mouse wheel over the panel to adjust *only* that app's volume (your laptop's main volume stays untouched).
+   - **Switch apps:** If you have multiple media apps open (e.g., Brave + Spotify), click the **app badge** (`BRAVE` / `SPOTIFY`) in the top-right corner to switch between them.
+5. **Close the panel:** Click anywhere outside the panel, press `Esc`, or simply wait **5 seconds**—it will quietly shrink back into the thin line.
+6. **App settings (System Tray):** Right-click the MusicIsland icon in your system tray to **Hide/Show Island**, enable **Run at Windows Startup**, or **Exit** the app.
 
 ---
 
